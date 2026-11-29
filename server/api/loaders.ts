@@ -8,7 +8,7 @@ import { db } from "@/server/db";
 import { Play, Prompt } from "@/server/models/responses";
 import { MAX_STRIKES } from "./scoring";
 
-const promptFields = {
+export const promptFields = {
   with: {
     category: true,
     answers: { columns: { id: true } },
@@ -16,7 +16,9 @@ const promptFields = {
 } as const;
 
 type PromptRow = NonNullable<
-  Awaited<ReturnType<typeof db.query.promptsTable.findFirst<typeof promptFields>>>
+  Awaited<
+    ReturnType<typeof db.query.promptsTable.findFirst<typeof promptFields>>
+  >
 >;
 
 export function toPrompt(row: PromptRow) {
@@ -29,7 +31,8 @@ export async function loadPrompt(promptId: number) {
     ...promptFields,
     where: { id: promptId },
   });
-  if (!row) throw new TRPCError({ code: "NOT_FOUND", message: "Prompt not found." });
+  if (!row)
+    throw new TRPCError({ code: "NOT_FOUND", message: "Prompt not found." });
   return toPrompt(row);
 }
 
@@ -45,7 +48,8 @@ export async function loadPlay(playId: number, profileId: string) {
       },
     },
   });
-  if (!row) throw new TRPCError({ code: "NOT_FOUND", message: "Play not found." });
+  if (!row)
+    throw new TRPCError({ code: "NOT_FOUND", message: "Play not found." });
   if (row.profileId !== profileId) throw new TRPCError({ code: "FORBIDDEN" });
 
   return Play.parse({
