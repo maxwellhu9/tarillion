@@ -24,3 +24,25 @@ npm run dev
 - `server/models/` Zod input and output types
 - `server/api/routers/` tRPC procedures (unfinished ones throw NOT_IMPLEMENTED)
 - `utils/` Supabase and tRPC clients
+
+## Game pages
+
+- `/`: today's three rounds and combined daily score
+- `/unlimited`: choose a category and find a random playable prompt
+- `/archive`: browse past daily prompts by category, with pagination
+- `/unlimited/[promptId]`: play a selected prompt in Unlimited mode
+
+Guests can browse prompts; sign in to play. Unlimited includes past daily and
+Unlimited-only prompts. Today's and future daily prompts are excluded.
+
+## Verification
+
+```bash
+npm test
+npx tsc --noEmit
+npm run build
+```
+
+Tests run prompt/category API queries against isolated in-memory PostgreSQL
+(PGlite), without Supabase credentials or a live database. The app and production
+build use the Supabase environment values described above.
