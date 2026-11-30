@@ -2,9 +2,7 @@
  * Route for the home page (`/`).
  *
  * This is a Server Component. It runs only on the server, where it loads the
- * currently signed in user. If the user is not logged in, they are redirected
- * to the login page. Otherwise, the interactive home page (`home-page.tsx`)
- * is rendered with the user passed in as a prop.
+ * current user, if signed in. Guests can browse the daily prompts.
  *
  * @author Ajay Gandecha <agandecha@unc.edu>
  * @license MIT
@@ -12,9 +10,9 @@
  */
 
 import HomePage from "./home-page";
-import { requireUser } from "@/utils/supabase/auth";
+import { getOptionalUser } from "@/utils/supabase/auth";
 
 export default async function Page() {
-  const user = await requireUser();
+  const user = await getOptionalUser();
   return <HomePage user={user} />;
 }
