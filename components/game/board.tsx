@@ -56,7 +56,12 @@ export function GameBoard({
     setFeedback({ message: error.message, error: true });
   }
   const start = api.game.startPlay.useMutation({
-    onSuccess: savePlay,
+    onSuccess: (updated) => {
+      savePlay(updated);
+      setText("");
+      setFeedback(undefined);
+      setConfirmEnd(false);
+    },
     onError: showError,
   });
   const submit = api.game.submitGuess.useMutation({
@@ -261,7 +266,22 @@ export function GameBoard({
                       Finish and reveal answers
                     </Button>
                   ))}
-                {play.status === "finished" && <AnswerReveal play={play} />}
+                {play.status === "finished" && (
+                  <>
+                    <AnswerReveal play={play} />
+                    {mode === "unlimited" && (
+                      <Button
+                        disabled={busy}
+                        onClick={() => {
+                          setFeedback(undefined);
+                          start.mutate({ promptId: prompt.id, mode });
+                        }}
+                      >
+                        {start.isPending ? "Starting…" : "Play this prompt again"}
+                      </Button>
+                    )}
+                  </>
+                )}
               </>
             )}
             <div role={feedback?.error ? "alert" : "status"} aria-live="polite">
