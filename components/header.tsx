@@ -29,7 +29,9 @@ export default function Header() {
   const apiUtils = api.useUtils();
 
   // Fetch the user profile data so that it can be displayed in the header.
-  const { data } = api.profiles.getAuthedUserProfile.useQuery();
+  const { data } = api.profiles.getAuthedUserProfile.useQuery(undefined, {
+    retry: false,
+  });
 
   return (
     <header className="flex h-16 shrink-0 items-center justify-between gap-2 px-3 pt-3">
@@ -38,6 +40,11 @@ export default function Header() {
         <Gem className="h-6 w-6" />
         <p className="text-lg font-bold">Tarillion</p>
       </Link>
+      {!data && (
+        <Link href="/login" className="text-sm underline underline-offset-4">
+          Sign in
+        </Link>
+      )}
       {data && (
         <div className="flex items-center gap-3">
           {/* Dark mode / light mode toggle. */}
