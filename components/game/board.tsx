@@ -143,12 +143,14 @@ export function GameBoard({
   // End the round once when the clock runs out.
   const endedRef = useRef<number | null>(null);
   const endRound = end.mutate;
+  // Wait for a guess in flight: the server's grace window may still count it.
+  const guessing = submit.isPending;
   useEffect(() => {
     if (!play || play.status !== "in_progress" || secondsLeft > 0) return;
-    if (endedRef.current === play.id) return;
+    if (guessing || endedRef.current === play.id) return;
     endedRef.current = play.id;
     endRound({ playId: play.id });
-  }, [play, secondsLeft, endRound]);
+  }, [play, secondsLeft, guessing, endRound]);
 
   // After Descend, start the next question without a second click.
   const autoStartedRef = useRef(false);
