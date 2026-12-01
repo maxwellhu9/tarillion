@@ -4,67 +4,6 @@
 
 import { cn } from "@/utils/cn";
 
-/** "1st", "2nd", "3rd": daily rounds are shown as periods. */
-export function periodLabel(position: number | null | undefined) {
-  if (position === 1) return "1st";
-  if (position === 2) return "2nd";
-  if (position === 3) return "3rd";
-  return position ? `${position}th` : "—";
-}
-
-/** A labelled cell of the scoreboard, e.g. SCORE / FOUND / FOULS. */
-export function ScoreCell({
-  label,
-  children,
-  className,
-}: {
-  label: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={cn("scoreboard-cell px-3 py-2 text-center", className)}>
-      <dt className="label-caps">{label}</dt>
-      <dd className="mt-1">{children}</dd>
-    </div>
-  );
-}
-
-/** Strikes as basketball fouls: filled red lights for each one used. */
-export function Fouls({ strikes, max }: { strikes: number; max: number }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 py-1.5">
-      <span className="sr-only">
-        {strikes}/{max}
-      </span>
-      {Array.from({ length: max }, (_, i) => (
-        <span
-          key={i}
-          aria-hidden
-          className={cn(
-            "h-4 w-4 rounded-full border",
-            i < strikes
-              ? "border-ink bg-foul border-2"
-              : "border-ink bg-muted border-2",
-          )}
-        />
-      ))}
-    </span>
-  );
-}
-
-const SHOTS = [
-  { min: 90, name: "Buzzer-beater" },
-  { min: 65, name: "Three" },
-  { min: 35, name: "Jumper" },
-  { min: 0, name: "Layup" },
-];
-
-/** How rare an answer is, as a shot: Layup (common) to Buzzer-beater. */
-export function shotName(rarity: number) {
-  return SHOTS.find((shot) => rarity >= shot.min)!.name;
-}
-
 const DEPTHS = [
   { min: 90, name: "Bottom of the well" },
   { min: 65, name: "Deep" },

@@ -89,73 +89,127 @@ function render(
   return markup;
 }
 
-test("guests can see the prompt and must sign in to play", () => {
+const prompts = [1, 2, 3].map((id) => ({
+  ...prompt,
+  id,
+  dailyPosition: id,
+  question: `Question text ${id}`,
+}));
+const finished = (id: number, score: number): Play => ({
+  ...play,
+  id,
+  prompt: prompts[id - 1],
+  status: "finished",
+  score,
+  secondsLeft: 0,
+});
+function seedDaily(client: QueryClient, plays: (Play | null)[]) {
+  client.setQueryData(
+    getQueryKey(api.prompts.getDailyPrompts, undefined, "query"),
+    prompts,
+  );
+  plays.forEach((dailyPlay, i) =>
+    client.setQueryData(
+      getQueryKey(api.game.getMyDailyPlay, { promptId: i + 1 }, "query"),
+      dailyPlay,
+    ),
+  );
+}
+
+test("guests see the first question and must sign in", () => {
   const markup = render(
     createElement(GameBoard, { prompt, mode: "daily", signedIn: false }),
   );
   assert.match(markup, /Name a UNC residence hall/);
   assert.match(markup, /href="\/login"/);
-  assert.doesNotMatch(markup, /Your answer|Carmichael|Old East/);
+  assert.doesNotMatch(markup, /Start the dive/);
 });
 
-test("an active board shows saved answers, score, strikes, and guess input without revealing answers", () => {
+test("an unstarted question hides its text behind Start the dive", () => {
+  const markup = render(
+    createElement(GameBoard, {
+      prompt,
+      mode: "daily",
+      signedIn: true,
+      questionNumber: 1,
+      questionCount: 3,
+    }),
+    (client) =>
+      client.setQueryData(
+        getQueryKey(api.game.getMyDailyPlay, { promptId: 1 }, "query"),
+        null,
+      ),
+  );
+  assert.match(markup, /Start the dive/);
+  assert.doesNotMatch(markup, /Name a UNC residence hall/);
+});
+
+test("an active question shows the timer, found answers, hearts and depth", () => {
   const markup = render(
     createElement(GameBoard, { prompt, mode: "daily", signedIn: true }),
-    (client) => {
+    (client) =>
       client.setQueryData(
         getQueryKey(api.game.getMyDailyPlay, { promptId: 1 }, "query"),
         play,
-      );
-    },
+      ),
   );
-  assert.match(markup, /Your answer/);
+  assert.match(markup, /Name a UNC residence hall/);
+  assert.match(markup, /role="progressbar"/);
   assert.match(markup, /Carmichael/);
-  assert.match(markup, /\+40/);
-  assert.match(markup, /1\/2/);
-  assert.match(markup, /1\/3/);
-  assert.match(markup, /Wrong guesses: wrong/);
-  assert.doesNotMatch(markup, /Old East|Round complete|All answers/);
+  assert.match(markup, /40 ft/);
+  assert.match(markup, /1 of 3 wrong answers/);
+  assert.match(markup, /Drop/);
+  assert.doesNotMatch(markup, /Old East/);
 });
 
-test("the home page totals all three daily scores and reports completed rounds", () => {
-  const prompts = [1, 2, 3].map((id) => ({ ...prompt, id, dailyPosition: id }));
+test("a question that ran out of time waits for Descend", () => {
+  const markup = render(
+    createElement(GameBoard, {
+      prompt,
+      mode: "daily",
+      signedIn: true,
+      questionNumber: 1,
+      questionCount: 3,
+      descendLabel: "Descend to question 2",
+      onDescend: () => {},
+    }),
+    (client) =>
+      client.setQueryData(
+        getQueryKey(api.game.getMyDailyPlay, { promptId: 1 }, "query"),
+        { ...play, status: "finished", strikes: 0, secondsLeft: 0 },
+      ),
+  );
+  assert.match(markup, /Time&#x27;s up!/);
+  assert.match(markup, /You found 1 and dropped 40 ft on this question/);
+  assert.match(markup, /Descend to question 2/);
+  assert.doesNotMatch(markup, /<input/);
+});
+
+test("the home page opens on the first unfinished question with depth carried over", () => {
+  const markup = render(
+    createElement(HomePage, { user: { id: "player" } }),
+    (client) => seedDaily(client, [finished(1, 120), null, null]),
+  );
+  assert.match(markup, /Question 2 of 3/);
+  assert.match(markup, /120 ft/);
+  assert.doesNotMatch(markup, /Question text/);
+});
+
+test("the home page shows the dive results when all three are finished", () => {
   const markup = render(
     createElement(HomePage, { user: { id: "player" } }),
     (client) => {
-      client.setQueryData(
-        getQueryKey(api.prompts.getDailyPrompts, undefined, "query"),
-        prompts,
-      );
-      for (const dailyPrompt of prompts) {
+      seedDaily(client, [finished(1, 300), finished(2, 250), finished(3, 200)]);
+      for (const id of [1, 2, 3])
         client.setQueryData(
-          getQueryKey(
-            api.game.getMyDailyPlay,
-            { promptId: dailyPrompt.id },
-            "query",
-          ),
-          {
-            ...play,
-            id: dailyPrompt.id,
-            prompt: dailyPrompt,
-            status: "finished",
-            score: dailyPrompt.id * 40,
-          },
+          getQueryKey(api.game.revealAnswers, { promptId: id }, "query"),
+          [],
         );
-      }
-      client.setQueryData(
-        getQueryKey(api.game.revealAnswers, { promptId: 1 }, "query"),
-        [],
-      );
     },
   );
-  assert.match(markup, /Daily score: 240/);
-  assert.match(markup, /3\/3 rounds complete/);
-  assert.match(markup, /completed today&#x27;s challenge/);
-  assert.match(markup, /Round complete/);
-  assert.doesNotMatch(
-    markup,
-    /Your answer|Start or resume round|Play this prompt again/,
-  );
+  assert.match(markup, /Reached the bottom!/);
+  assert.match(markup, /750 ft/);
+  assert.match(markup, /Question text 3/);
 });
 
 test("the reveal shows this round's found and missed answers even after earlier Unlimited attempts", () => {
@@ -185,11 +239,10 @@ test("the reveal shows this round's found and missed answers even after earlier 
       );
     },
   );
-  assert.match(markup, /Round complete/);
   assert.match(markup, /Found this round/);
   assert.match(markup, /Missed/);
   assert.match(markup, /Golden Ram/);
-  assert.match(markup, /95 pts \+ 250 bonus/);
+  assert.match(markup, /95 ft \+ 250 bonus/);
 });
 
 test("archive renders category options, playable prompt links, and pagination", () => {

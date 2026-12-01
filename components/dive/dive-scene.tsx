@@ -28,12 +28,15 @@ export function DiveScene({
   light,
   lantern,
   pop,
+  dark = 0,
   className,
 }: {
   feet: number;
   light: number;
   lantern: boolean;
   pop: { key: number; text: string; golden?: boolean } | null;
+  /** 0 to 1: dims the whole scene, e.g. when time ran out. */
+  dark?: number;
   className?: string;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -71,20 +74,22 @@ export function DiveScene({
   const riderTop = offset + bucket;
   const centerX = size.w / 2;
   const glowRadius = (70 + light * 120) * (scale / 3);
-  const moving = "motion-safe:transition-all motion-safe:duration-700 ease-out";
+  const ease = "motion-safe:duration-700 ease-out";
 
   return (
     <div
       ref={boxRef}
       aria-hidden
-      className={cn("absolute inset-0 overflow-hidden bg-[#1b1437]", className)}
+      className={cn("absolute inset-0 overflow-hidden", className)}
+      // Sky at the surface, cave dark below, while the scene is painted.
+      style={{ background: feet > 0 ? "#1b1437" : "#9fcdea" }}
     >
       {ready && (
         <>
           <div
             className={cn(
-              "absolute inset-0 bg-no-repeat [image-rendering:pixelated]",
-              moving,
+              "absolute inset-0 bg-no-repeat [image-rendering:pixelated] motion-safe:transition-[background-position]",
+              ease,
             )}
             style={{
               backgroundImage: `url(${getSceneUrl()})`,
@@ -94,8 +99,8 @@ export function DiveScene({
           />
           <div
             className={cn(
-              "absolute top-0 border-l border-[#8a6a3a] bg-[#d9b77e]",
-              moving,
+              "absolute top-0 border-l border-[#8a6a3a] bg-[#d9b77e] motion-safe:transition-[height]",
+              ease,
             )}
             style={{ left: centerX - 1.5, width: 3, height: riderTop + 4 }}
           />
@@ -103,7 +108,10 @@ export function DiveScene({
             ref={riderRef}
             width={RIDER_W}
             height={RIDER_H}
-            className={cn("absolute [image-rendering:pixelated]", moving)}
+            className={cn(
+              "absolute [image-rendering:pixelated] motion-safe:transition-[top]",
+              ease,
+            )}
             style={{
               left: centerX - (BUCKET_W / 2) * riderScale,
               top: riderTop,
@@ -112,7 +120,10 @@ export function DiveScene({
             }}
           />
           <div
-            className={cn("pointer-events-none absolute rounded-full", moving)}
+            className={cn(
+              "pointer-events-none absolute rounded-full motion-safe:transition-[top]",
+              ease,
+            )}
             style={{
               left: centerX + 2 - glowRadius,
               top: riderTop + 10 * riderScale - glowRadius,
@@ -128,10 +139,16 @@ export function DiveScene({
                 "font-display dive-pop absolute text-lg font-bold whitespace-nowrap [text-shadow:2px_2px_0_var(--ink)]",
                 pop.golden ? "text-[#ffe28a]" : "text-white",
               )}
-              style={{ left: centerX + 9 * riderScale, top: riderTop - 8 }}
+              style={{ left: centerX + 9 * riderScale, top: riderTop - 40 }}
             >
               {pop.text}
             </span>
+          )}
+          {dark > 0 && (
+            <div
+              className="absolute inset-0"
+              style={{ background: `rgba(10,8,25,${dark})` }}
+            />
           )}
         </>
       )}

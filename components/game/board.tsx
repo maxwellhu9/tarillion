@@ -1,18 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
-  Fouls,
-  GoldenRamTag,
-  ScoreCell,
-  periodLabel,
-} from "@/components/scoreboard";
-import { cn } from "@/utils/cn";
+  Chip,
+  DiveFrame,
+  FoundChips,
+  Steps,
+} from "@/components/dive/dive-frame";
+import { Hearts } from "@/components/dive/hearts";
+import { useSecondsLeft } from "@/components/dive/use-seconds-left";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { MAX_STRIKES, ROUND_SECONDS } from "@/server/api/scoring";
+import { cn } from "@/utils/cn";
 import { api, type RouterOutputs } from "@/utils/trpc/api";
 import { QueryError } from "./query-error";
 import { AnswerReveal } from "./reveal";
@@ -20,25 +21,51 @@ import { AnswerReveal } from "./reveal";
 type Prompt = RouterOutputs["prompts"]["getPrompt"];
 type Play = RouterOutputs["game"]["getPlay"];
 
+/** Why a finished play ended. */
+export function endReason(play: Play): "time" | "guesses" | "all" {
+  if (play.strikes >= play.maxStrikes) return "guesses";
+  const found = play.guesses.filter((guess) => guess.matchedAnswer !== null);
+  return found.length >= play.prompt.answerCount ? "all" : "time";
+}
+
+const END_TITLES = {
+  time: "Time's up!",
+  guesses: "Out of guesses",
+  all: "You found them all!",
+};
+
 export function GameBoard({
   prompt,
   mode,
   signedIn,
+  depthBefore = 0,
+  questionNumber,
+  questionCount = 3,
+  onDescend,
+  descendLabel,
+  startOnMount,
 }: {
   prompt: Prompt;
   mode: "daily" | "unlimited";
   signedIn: boolean;
+  /** Feet already dropped on earlier questions today. */
+  depthBefore?: number;
+  questionNumber?: number;
+  questionCount?: number;
+  onDescend?: () => void;
+  descendLabel?: string;
+  /** Start the question as soon as we know it hasn't been started. */
+  startOnMount?: boolean;
 }) {
   const utils = api.useUtils();
   const [playId, setPlayId] = useState<number>();
   const [text, setText] = useState("");
-  const [feedback, setFeedback] = useState<{
-    message: string;
-    error?: boolean;
-  }>();
-  const [confirmEnd, setConfirmEnd] = useState(false);
-  // Bumped when the Golden Ram is found, to replay the scoreboard flash.
-  const [goldenFlash, setGoldenFlash] = useState(0);
+  const [message, setMessage] = useState<{ text: string; error?: boolean }>();
+  const [pop, setPop] = useState<{
+    key: number;
+    text: string;
+    golden?: boolean;
+  } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const daily = api.game.getMyDailyPlay.useQuery(
     { promptId: prompt.id },
@@ -62,306 +89,285 @@ export function GameBoard({
       void utils.game.revealAnswers.invalidate({ promptId: prompt.id });
   }
   function showError(error: { message: string }) {
-    setFeedback({ message: error.message, error: true });
+    setMessage({ text: error.message, error: true });
   }
   const start = api.game.startPlay.useMutation({
     onSuccess: (updated) => {
       savePlay(updated);
       setText("");
-      setFeedback(undefined);
-      setConfirmEnd(false);
+      setMessage(undefined);
+      setPop(null);
     },
     onError: showError,
   });
   const submit = api.game.submitGuess.useMutation({
-    onSuccess: (result) => {
-      savePlay(result.play);
-      if (result.guess?.isGolden) setGoldenFlash((n) => n + 1);
+    onSuccess: ({ result, guess, play: updated }) => {
+      savePlay(updated);
       setText("");
-      setFeedback({
-        message:
-          result.result === "duplicate"
-            ? "Already counted. No points, no foul."
-            : result.result === "wrong"
-              ? result.play.status === "finished"
-                ? "Fouled out. That's the final buzzer."
-                : "No match. Foul called."
-              : `${result.guess?.matchedAnswer}: +${result.guess?.points} points${result.guess?.isGolden ? " — Golden Ram!" : "!"}`,
-      });
+      let said = "";
+      if (result === "correct" && guess) {
+        const golden = guess.isGolden ? ", Golden Ram!" : "";
+        setPop({
+          key: guess.id,
+          text: `+${guess.points} ft${golden}`,
+          golden: guess.isGolden,
+        });
+        said = `${guess.matchedAnswer}, +${guess.points} ft${golden}`;
+      } else if (result === "wrong") {
+        const left = updated.maxStrikes - updated.strikes;
+        said =
+          left > 0
+            ? `Not an answer. ${left} wrong answer${left === 1 ? "" : "s"} left.`
+            : "Not an answer.";
+      } else if (result === "duplicate") {
+        said = "You already tried that one.";
+      }
+      if (updated.status === "finished")
+        said = `${said} ${END_TITLES[endReason(updated)]}`.trim();
+      setMessage({ text: said });
       inputRef.current?.focus();
     },
     onError: showError,
   });
   const end = api.game.endPlay.useMutation({
-    onSuccess: savePlay,
+    onSuccess: (updated) => {
+      savePlay(updated);
+      setMessage({ text: END_TITLES[endReason(updated)] });
+    },
     onError: showError,
   });
   const busy = start.isPending || submit.isPending || end.isPending;
-  const found =
-    play?.guesses.filter((guess) => guess.matchedAnswer !== null) ?? [];
+
+  const active = play?.status === "in_progress";
+  const secondsLeft = useSecondsLeft(active ? play : undefined);
+  // End the round once when the clock runs out.
+  const endedRef = useRef<number | null>(null);
+  const endRound = end.mutate;
+  useEffect(() => {
+    if (!play || play.status !== "in_progress" || secondsLeft > 0) return;
+    if (endedRef.current === play.id) return;
+    endedRef.current = play.id;
+    endRound({ playId: play.id });
+  }, [play, secondsLeft, endRound]);
+
+  // After Descend, start the next question without a second click.
+  const autoStartedRef = useRef(false);
+  const startRound = start.mutate;
+  useEffect(() => {
+    if (!startOnMount || mode !== "daily" || daily.data !== null) return;
+    if (autoStartedRef.current) return;
+    autoStartedRef.current = true;
+    startRound({ promptId: prompt.id, mode });
+  }, [startOnMount, mode, daily.data, startRound, prompt.id]);
 
   function submitGuess(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!play || busy || !text.trim()) return;
-    setFeedback(undefined);
+    setMessage(undefined);
     submit.mutate({ playId: play.id, text: text.trim() });
   }
+  function startPlay() {
+    setMessage(undefined);
+    start.mutate({ promptId: prompt.id, mode });
+  }
 
-  const lastResult = submit.data?.result;
+  const finished = play?.status === "finished";
+  const reason = finished ? endReason(play) : null;
+  const outOfTime = reason === "time";
+  const feet = depthBefore + (play?.score ?? 0);
+  const light = active
+    ? 0.15 + (0.35 * secondsLeft) / ROUND_SECONDS
+    : outOfTime
+      ? 0
+      : 0.5;
+  const questionLabel = questionNumber
+    ? `Question ${questionNumber} of ${questionCount}`
+    : prompt.category.name;
+  const found =
+    play?.guesses.filter((guess) => guess.matchedAnswer !== null) ?? [];
+  const waiting =
+    signedIn &&
+    !play &&
+    (mode === "unlimited" ? playId === undefined : daily.isSuccess);
+
+  let card;
+  if (!signedIn) {
+    card = (
+      <>
+        <h2 className="font-display mb-2.5 text-[21px] leading-tight font-semibold">
+          {prompt.question}
+        </h2>
+        <Button asChild size="lg" className="w-full">
+          <Link href="/login">Sign in to play</Link>
+        </Button>
+      </>
+    );
+  } else if (mode === "daily" && daily.isPending) {
+    card = <p>Loading your question…</p>;
+  } else if (mode === "daily" && daily.isError) {
+    card = (
+      <QueryError
+        message="Couldn't load your question."
+        retry={() => void daily.refetch()}
+      />
+    );
+  } else if (
+    mode === "unlimited" &&
+    playId !== undefined &&
+    unlimited.isError
+  ) {
+    card = (
+      <QueryError
+        message="Couldn't load your round."
+        retry={() => void unlimited.refetch()}
+      />
+    );
+  } else if (waiting) {
+    card = (
+      <>
+        <h2 className="font-display text-[21px] leading-tight font-semibold">
+          {questionLabel}
+        </h2>
+        <p className="mt-1 mb-3 text-sm">
+          You&apos;ll have {ROUND_SECONDS} seconds and {MAX_STRIKES} wrong
+          answers. Rarer answers drop you deeper.
+        </p>
+        <Button
+          size="lg"
+          className="w-full"
+          disabled={busy}
+          onClick={startPlay}
+        >
+          {start.isPending
+            ? "Starting…"
+            : questionNumber && questionNumber > 1
+              ? `Descend to question ${questionNumber}`
+              : "Start the dive"}
+        </Button>
+      </>
+    );
+  } else if (play && active) {
+    card = (
+      <>
+        <h2 className="font-display mb-2.5 text-[21px] leading-tight font-semibold">
+          {prompt.question}
+        </h2>
+        <div
+          role="progressbar"
+          aria-label="Time left"
+          aria-valuemin={0}
+          aria-valuemax={ROUND_SECONDS}
+          aria-valuenow={Math.ceil(secondsLeft)}
+          className="border-ink mb-2.5 h-2.5 overflow-hidden rounded-full border-2 bg-[#eef3f8]"
+        >
+          <span
+            className={cn(
+              "block h-full rounded-full",
+              secondsLeft < 5 ? "bg-[#f2a541]" : "bg-carolina",
+            )}
+            style={{ width: `${(100 * secondsLeft) / ROUND_SECONDS}%` }}
+          />
+        </div>
+        <form onSubmit={submitGuess} className="flex gap-2">
+          <label htmlFor={`guess-${prompt.id}`} className="sr-only">
+            Your answer
+          </label>
+          <Input
+            ref={inputRef}
+            id={`guess-${prompt.id}`}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            maxLength={80}
+            autoComplete="off"
+            // The player just pressed Start or Descend to get here.
+            autoFocus
+            readOnly={busy}
+            required
+            placeholder="Type an answer"
+            className="border-ink h-11 flex-1 rounded-xl border-2 bg-white text-base"
+          />
+          <Button
+            type="submit"
+            size="lg"
+            className="h-11 px-4"
+            disabled={busy || !text.trim()}
+          >
+            Drop
+          </Button>
+        </form>
+        {found.length === 0 ? (
+          <p className="mt-2.5 text-sm">Your answers show up here.</p>
+        ) : (
+          <FoundChips guesses={play.guesses} />
+        )}
+      </>
+    );
+  } else if (play && reason) {
+    card = (
+      <>
+        <h2 className="font-display text-[21px] leading-tight font-semibold">
+          {END_TITLES[reason]}
+        </h2>
+        <p className="mt-1">
+          You found {found.length} and dropped {play.score} ft on this question.
+        </p>
+        <FoundChips guesses={play.guesses} />
+        {mode === "daily" && onDescend && (
+          <Button size="lg" className="mt-3 w-full" onClick={onDescend}>
+            {descendLabel}
+          </Button>
+        )}
+        {mode === "unlimited" && (
+          <Button
+            size="lg"
+            className="mt-3 w-full"
+            disabled={busy}
+            onClick={startPlay}
+          >
+            {start.isPending ? "Starting…" : "Play another"}
+          </Button>
+        )}
+      </>
+    );
+  }
 
   return (
-    <Card className="overflow-hidden">
-      <CardHeader className="space-y-3 border-b bg-gradient-to-b from-white/[0.03] to-transparent">
-        <p className="label-caps flex flex-wrap gap-x-3">
-          {mode === "daily" && prompt.dailyPosition && (
-            <span className="text-carolina">
-              {periodLabel(prompt.dailyPosition)} period
-            </span>
-          )}
-          <span>{prompt.category.name}</span>
-          <span>{prompt.answerCount} answers</span>
-        </p>
-        <CardTitle className="font-display text-3xl leading-tight font-medium tracking-normal normal-case sm:text-4xl">
-          {prompt.question}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-6 pt-6">
-        {!signedIn ? (
-          <div className="space-y-3">
-            <p className="text-muted-foreground">
-              Sign in to play and save your score.
-            </p>
-            <Button asChild size="lg">
-              <Link href="/login">Sign in to play</Link>
-            </Button>
-          </div>
-        ) : (
+    <div className="space-y-6">
+      <DiveFrame
+        feet={feet}
+        light={light}
+        lantern={!outOfTime}
+        dark={outOfTime ? 0.45 : 0}
+        pop={pop}
+        hud={
           <>
-            {mode === "daily" && daily.isPending && (
-              <p role="status" className="text-muted-foreground">
-                Loading your round…
-              </p>
-            )}
-            {mode === "daily" && daily.isError && (
-              <QueryError
-                message="Couldn't load your daily round."
-                retry={() => void daily.refetch()}
+            <Chip>
+              {questionNumber && (
+                <Steps current={questionNumber} count={questionCount} />
+              )}
+              {questionLabel}
+            </Chip>
+            <Chip>
+              <Hearts
+                used={play?.strikes ?? 0}
+                max={play?.maxStrikes ?? MAX_STRIKES}
               />
-            )}
-            {mode === "unlimited" &&
-              playId !== undefined &&
-              unlimited.isError && (
-                <QueryError
-                  message="Couldn't load your round."
-                  retry={() => void unlimited.refetch()}
-                />
-              )}
-            {!play &&
-              (mode === "unlimited"
-                ? playId === undefined
-                : daily.isSuccess) && (
-                <div className="space-y-4">
-                  <p className="text-muted-foreground">
-                    Name as many answers as you can. Three wrong guesses (fouls)
-                    end the round. Rare answers score more, and one hidden
-                    answer, the Golden Ram, is worth a 250 point bonus.
-                  </p>
-                  <Button
-                    size="lg"
-                    disabled={busy}
-                    onClick={() => {
-                      setFeedback(undefined);
-                      start.mutate({ promptId: prompt.id, mode });
-                    }}
-                  >
-                    {start.isPending ? "Starting…" : "Tip off"}
-                  </Button>
-                </div>
-              )}
-            {play && (
-              <>
-                <dl
-                  key={goldenFlash}
-                  className={cn(
-                    "scoreboard grid grid-cols-3 gap-2 p-2",
-                    goldenFlash > 0 && "golden-flash",
-                  )}
-                >
-                  <ScoreCell label="Score">
-                    <span
-                      key={play.score}
-                      className={cn(
-                        "led inline-block text-3xl font-bold sm:text-4xl",
-                        lastResult === "correct" && "score-pop",
-                      )}
-                    >
-                      {play.score}
-                    </span>
-                  </ScoreCell>
-                  <ScoreCell label="Found">
-                    <span className="led-blue text-2xl font-bold sm:text-3xl">
-                      {found.length}/{prompt.answerCount}
-                    </span>
-                  </ScoreCell>
-                  <ScoreCell label="Fouls">
-                    <Fouls strikes={play.strikes} max={play.maxStrikes} />
-                  </ScoreCell>
-                </dl>
-                {play.status === "in_progress" && (
-                  <form onSubmit={submitGuess} className="space-y-2">
-                    <Label
-                      htmlFor={`guess-${prompt.id}`}
-                      className="label-caps"
-                    >
-                      Your answer
-                    </Label>
-                    <div className="flex gap-2">
-                      <Input
-                        ref={inputRef}
-                        id={`guess-${prompt.id}`}
-                        value={text}
-                        onChange={(event) => setText(event.target.value)}
-                        maxLength={80}
-                        autoComplete="off"
-                        readOnly={busy}
-                        required
-                        placeholder="Type one answer…"
-                        className="h-12 text-lg"
-                      />
-                      <Button
-                        type="submit"
-                        size="lg"
-                        className="h-12"
-                        disabled={busy || !text.trim()}
-                      >
-                        {submit.isPending ? "Checking…" : "Guess"}
-                      </Button>
-                    </div>
-                  </form>
-                )}
-                <div
-                  role={feedback?.error ? "alert" : "status"}
-                  aria-live="polite"
-                  className={cn(
-                    "font-display rounded-md px-3 text-sm transition-colors empty:hidden",
-                    feedback &&
-                      (feedback.error
-                        ? "border-foul/40 bg-foul/10 text-foul border py-2"
-                        : lastResult === "wrong"
-                          ? "border-foul/40 bg-foul/10 text-foul border py-2"
-                          : lastResult === "duplicate"
-                            ? "text-muted-foreground border py-2"
-                            : submit.data?.guess?.isGolden
-                              ? "border-gold/50 bg-gold/10 text-gold border py-2"
-                              : "border-carolina/40 bg-carolina/10 text-carolina border py-2"),
-                  )}
-                >
-                  {feedback?.message}
-                </div>
-                <section aria-label="Found answers" className="space-y-2">
-                  <h2 className="label-caps">Found answers</h2>
-                  {found.length === 0 ? (
-                    <p className="text-muted-foreground text-sm">
-                      Your correct answers will appear here.
-                    </p>
-                  ) : (
-                    <ul className="divide-y overflow-hidden rounded-md border">
-                      {[...found].reverse().map((guess) => (
-                        <li
-                          key={guess.id}
-                          className="flex items-center justify-between gap-3 bg-white/[0.02] px-3 py-2.5"
-                        >
-                          <span className="font-medium">
-                            {guess.matchedAnswer}
-                            {guess.isGolden && <GoldenRamTag />}
-                          </span>
-                          <span
-                            className={cn(
-                              "font-led text-sm tabular-nums",
-                              guess.isGolden ? "text-gold" : "text-led",
-                            )}
-                          >
-                            +{guess.points}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {play.guesses.some(
-                    (guess) => guess.matchedAnswer === null,
-                  ) && (
-                    <p className="text-muted-foreground text-sm">
-                      Wrong guesses:{" "}
-                      {play.guesses
-                        .filter((guess) => guess.matchedAnswer === null)
-                        .map((guess) => guess.rawText)
-                        .join(", ")}
-                    </p>
-                  )}
-                </section>
-                {play.status === "in_progress" &&
-                  (confirmEnd ? (
-                    <div className="space-y-3 rounded-md border p-4">
-                      <p>
-                        Finish this round and reveal all answers? Your score
-                        will be saved.
-                      </p>
-                      <div className="flex gap-2">
-                        <Button
-                          variant="outline"
-                          disabled={busy}
-                          onClick={() => setConfirmEnd(false)}
-                        >
-                          Keep playing
-                        </Button>
-                        <Button
-                          disabled={busy}
-                          onClick={() => {
-                            setFeedback(undefined);
-                            end.mutate({ playId: play.id });
-                          }}
-                        >
-                          {end.isPending ? "Finishing…" : "Finish round"}
-                        </Button>
-                      </div>
-                    </div>
-                  ) : (
-                    <Button
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() => setConfirmEnd(true)}
-                    >
-                      Finish and reveal answers
-                    </Button>
-                  ))}
-                {play.status === "finished" && (
-                  <>
-                    <AnswerReveal play={play} />
-                    {mode === "unlimited" && (
-                      <Button
-                        disabled={busy}
-                        onClick={() => {
-                          setFeedback(undefined);
-                          start.mutate({ promptId: prompt.id, mode });
-                        }}
-                      >
-                        {start.isPending
-                          ? "Starting…"
-                          : "Play this prompt again"}
-                      </Button>
-                    )}
-                  </>
-                )}
-              </>
-            )}
-            {!play && feedback && (
-              <div role="alert" className="text-foul text-sm">
-                {feedback.message}
-              </div>
-            )}
+            </Chip>
           </>
-        )}
-      </CardContent>
-    </Card>
+        }
+      >
+        {card}
+        <p
+          role={message?.error ? "alert" : "status"}
+          className={cn(
+            "mt-2 text-sm empty:hidden",
+            message?.error && "font-semibold",
+          )}
+        >
+          {message?.text}
+        </p>
+      </DiveFrame>
+      {mode === "unlimited" && play && finished && <AnswerReveal play={play} />}
+    </div>
   );
 }

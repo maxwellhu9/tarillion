@@ -154,41 +154,8 @@
     border-radius: 14px;
     box-shadow: 4px 4px 0 var(--ink);
   }
-
-  /* Scoreboard flash when the Golden Ram is found. */
-  .golden-flash {
-    animation: golden-flash 1.4s ease-out;
-  }
-  /* Quick pop on a correct answer. */
-  .score-pop {
-    animation: score-pop 0.5s ease-out;
-  }
 }
 
-@keyframes golden-flash {
-  0% {
-    box-shadow: 0 0 0 0 rgb(245 197 66 / 0.9);
-    background-color: rgb(245 197 66 / 0.25);
-  }
-  60% {
-    box-shadow: 0 0 40px 10px rgb(245 197 66 / 0.35);
-  }
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-    background-color: transparent;
-  }
-}
-@keyframes score-pop {
-  0% {
-    transform: scale(1);
-  }
-  40% {
-    transform: scale(1.12);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
 /* The "+N ft" label floats up and fades. */
 @keyframes dive-pop {
   from {
@@ -213,10 +180,6 @@
   animation: dive-pop 1.6s ease-out forwards;
 }
 @media (prefers-reduced-motion: reduce) {
-  .golden-flash,
-  .score-pop {
-    animation: none;
-  }
   .dive-pop {
     animation-name: dive-fade;
   }

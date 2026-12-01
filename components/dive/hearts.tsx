@@ -15,8 +15,8 @@ export function Hearts({ used, max }: { used: number; max: number }) {
           shapeRendering="crispEdges"
         >
           <path
-            fill={i < used ? "#d6dbe6" : "#ef5b6a"}
-            stroke="#1f2340"
+            fill={i < used ? "#d6dbe6" : "var(--heart)"}
+            stroke="var(--ink)"
             strokeWidth=".6"
             d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"
           />
