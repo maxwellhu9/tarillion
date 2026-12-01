@@ -6,6 +6,8 @@ import { useFriendActions } from "@/components/friends/use-friend-actions";
 import { ProfileAvatar } from "@/components/profile-avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { PlayHistory } from "@/components/stats/play-history";
+import { ProfileStats } from "@/components/stats/stats-grid";
 import { api } from "@/utils/trpc/api";
 
 /**
@@ -80,15 +82,15 @@ export default function ProfilePage({
         <h2 id="stats-heading" className="sr-only">
           Stats
         </h2>
-        {/* Stats: filled in by the leaderboards and stats ticket (#4). */}
+        <ProfileStats profileId={p.id} />
       </section>
 
       {isMe && (
-        <section aria-labelledby="history-heading">
-          <h2 id="history-heading" className="sr-only">
+        <section aria-labelledby="history-heading" className="space-y-3">
+          <h2 id="history-heading" className="text-xl font-semibold">
             Play history
           </h2>
-          {/* Play history: filled in by the leaderboards and stats ticket (#4). */}
+          <PlayHistory />
         </section>
       )}
     </main>
