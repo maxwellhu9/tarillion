@@ -132,7 +132,7 @@ export function LeaderboardPage() {
             </p>
           )}
           {entries && entries.length > 0 && (
-            <ol className="divide-y overflow-hidden rounded-md border">
+            <ol className="divide-y-2 divide-ink overflow-hidden rounded-xl border-2">
               {entries.map((entry) => {
                 const isMe = entry.profile.id === me.data?.id;
                 return (

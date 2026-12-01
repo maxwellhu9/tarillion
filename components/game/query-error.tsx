@@ -8,7 +8,7 @@ export function QueryError({
   retry: () => void;
 }) {
   return (
-    <div role="alert" className="space-y-3 rounded-md border p-4">
+    <div role="alert" className="space-y-3 rounded-xl border-2 bg-card p-4">
       <p>{message}</p>
       <Button variant="outline" onClick={retry}>
         Try again

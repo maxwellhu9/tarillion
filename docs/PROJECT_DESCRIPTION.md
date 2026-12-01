@@ -6,7 +6,7 @@ Team: Maxwell Hu, Yewon Song, Ethan Tran, Aiden Li
 
 ## Summary
 
-Tarillion is a daily UNC trivia game. Every day all players get the same three open-ended prompts, such as "Name a UNC residence hall". For each prompt, players type as many valid answers as they can until they make three wrong guesses. An answer is worth more points the fewer other players found it, so obscure answers beat obvious ones. Each prompt also hides one bonus answer, the Golden Ram: a niche, rare answer that few players are likely to know. After finishing a prompt, players see every answer with its rarity and how they ranked against friends and other players.
+Tarillion is a daily UNC trivia game played as a dive down the Old Well. Every day all players get the same three open-ended prompts, such as "Name a UNC residence hall", as three questions in order, each with a 20 second timer. Players type as many valid answers as they can until they make three wrong guesses or time runs out. An answer is worth more points the fewer other players found it, so obscure answers beat obvious ones, and every point takes the diver deeper: depth in feet equals points. The dive reaches the Golden Ram cave at 700 ft. Each prompt also hides one bonus answer, the Golden Ram: a niche, rare answer that few players are likely to know, which adds 250 ft. After finishing a prompt, players see every answer with its rarity and how they ranked against friends and other players.
 
 Stack: Next.js, TypeScript, tRPC, Drizzle ORM, Supabase (Postgres, Auth, Storage), deployed on Vercel.
 
@@ -14,7 +14,7 @@ Stack: Next.js, TypeScript, tRPC, Drizzle ORM, Supabase (Postgres, Auth, Storage
 
 ### 1. Daily prompts
 
-- Description: Each day is one dive down the Old Well. Three shared UNC prompts are played in order as three questions, each a round with a 20 second timer. The server checks each guess against the answer list, accepting alternate spellings. A correct guess earns points and takes the diver deeper, so depth equals points. A wrong guess is a strike, and three strikes or running out of time ends that round. Strikes reset for each prompt. One scored attempt per prompt. Reach the Golden Ram cave at the bottom by finding the hidden Golden Ram. The daily score is the total across all three rounds.
+- Description: Each day is one dive down the Old Well. Three shared UNC prompts are played in order as three questions, each a round with a 20 second timer. The server checks each guess against the answer list, accepting alternate spellings. A correct guess earns points and takes the diver deeper, so depth in feet equals points. A wrong guess is a strike, and three strikes or running out of time ends that round. Strikes reset for each prompt. One scored attempt per prompt. The dive reaches the Golden Ram cave at 700 ft total depth; finding the Golden Ram answer adds 250 ft. The daily score is the total across all three rounds.
 - User: All players.
 - Purpose: A short daily game whose results can be compared, since everyone plays the same prompts. Three prompts give variety and keep one unfamiliar topic from deciding the day.
 

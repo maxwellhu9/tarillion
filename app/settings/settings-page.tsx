@@ -74,7 +74,7 @@ function AvatarForm({ user, profile }: { user: Subject; profile: Profile }) {
       <CardContent className="flex flex-wrap items-center gap-4">
         <ProfileAvatar profile={profile} className="h-20 w-20 text-2xl" />
         <Label className="cursor-pointer">
-          <span className="border-input hover:bg-accent rounded-md border px-3 py-2 text-sm">
+          <span className="border-ink bg-card hover:bg-accent rounded-xl border-2 px-3 py-2 text-sm">
             {busy ? "Uploading…" : "Upload image"}
           </span>
           <input

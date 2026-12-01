@@ -21,7 +21,7 @@ export function CategoryPicker({
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="border-input bg-background h-10 w-full rounded-md border px-3 text-sm"
+        className="border-input bg-card h-10 w-full rounded-xl border-2 px-3 text-sm"
         disabled={categories.isPending}
       >
         <option value="">All categories</option>
