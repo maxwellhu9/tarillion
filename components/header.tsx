@@ -8,9 +8,9 @@
 
 "use client";
 
-import { Gem, LogOut, UserRound } from "lucide-react";
+import { Gem, LogOut, UserRound, Users } from "lucide-react";
 import Link from "next/link";
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { ProfileAvatar } from "./profile-avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -52,26 +52,16 @@ export default function Header() {
           {/* Dropdown menu for the user, if it exists. */}
           <DropdownMenu>
             <DropdownMenuTrigger>
-              <Avatar className="mt-1">
-                <AvatarImage
-                  src={
-                    data.avatarUrl
-                      ? supabase.storage
-                          .from("avatars")
-                          .getPublicUrl(data.avatarUrl).data.publicUrl
-                      : undefined
-                  }
-                />
-                <AvatarFallback>
-                  {data.name!.slice(0, 2).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
+              <ProfileAvatar profile={data} className="mt-1" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem
-                onClick={() => router.push(`/profile/${data.id}`)}
+                onClick={() => router.push(`/profile/${data.handle}`)}
               >
                 <UserRound /> My Profile
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => router.push("/friends")}>
+                <Users /> Friends
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={async () => {

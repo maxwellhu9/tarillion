@@ -9,22 +9,19 @@
 import { Subject } from "@/server/models/auth";
 import { SupabaseClient } from "@supabase/supabase-js";
 
+/**
+ * Uploads to a new path each time so the public URL changes and browsers
+ * don't keep showing the cached old avatar. Returns the stored path.
+ */
+// ponytail: old avatar files stay in the bucket; remove the previous path here if storage matters.
 export const uploadAvatarFileToSupabase = async (
   supabase: SupabaseClient,
   subject: Subject,
   file: File,
-  onSuccess: (avatarUrl: string) => void
-) => {
-  const { data: fileData, error: uploadError } = await supabase.storage
-    .from(`avatars`)
-    .upload(`${subject.id}`, file, { upsert: true });
-
-  if (uploadError) {
-    console.error({
-      code: "INTERNAL_SERVER_ERROR",
-      message: `Failed to upload file to Supabase: ${uploadError.message}`,
-    });
-  } else {
-    onSuccess(fileData.path);
-  }
+): Promise<string> => {
+  const { data, error } = await supabase.storage
+    .from("avatars")
+    .upload(`${subject.id}/${Date.now()}`, file, { contentType: file.type });
+  if (error) throw new Error(`Couldn't upload avatar: ${error.message}`);
+  return data.path;
 };
