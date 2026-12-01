@@ -5,6 +5,7 @@ import { useState } from "react";
 import { GameNavigation } from "@/components/game/navigation";
 import { QueryError } from "@/components/game/query-error";
 import { ProfileAvatar } from "@/components/profile-avatar";
+import { GoldenRamTag } from "@/components/scoreboard";
 import { SignInPrompt } from "@/components/sign-in-prompt";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -61,11 +62,15 @@ export function LeaderboardPage() {
   return (
     <main className="mx-auto w-full max-w-3xl py-8">
       <GameNavigation />
-      <h1 className="mb-6 text-3xl font-bold tracking-tight">Leaderboard</h1>
+      <h1 className="font-display mb-6 text-4xl font-semibold">Leaderboard</h1>
 
       <Card>
         <CardHeader className="space-y-4">
-          <div role="group" aria-label="Leaderboard type" className="flex gap-2">
+          <div
+            role="group"
+            aria-label="Leaderboard type"
+            className="flex gap-2"
+          >
             {TABS.map(({ id, label }) => (
               <Button
                 key={id}
@@ -78,7 +83,9 @@ export function LeaderboardPage() {
               </Button>
             ))}
           </div>
-          <CardTitle className="text-xl">{current.label}</CardTitle>
+          <CardTitle className="font-display text-2xl">
+            {current.label} standings
+          </CardTitle>
           <p className="text-muted-foreground text-sm">{current.blurb}</p>
           {tab !== "all-time" && (
             <div className="flex flex-wrap items-end gap-2">
@@ -125,18 +132,27 @@ export function LeaderboardPage() {
             </p>
           )}
           {entries && entries.length > 0 && (
-            <ol className="divide-y rounded-md border">
+            <ol className="divide-y overflow-hidden rounded-md border">
               {entries.map((entry) => {
                 const isMe = entry.profile.id === me.data?.id;
                 return (
                   <li
                     key={entry.profile.id}
                     className={cn(
-                      "flex items-center gap-4 p-3",
-                      isMe && "bg-muted",
+                      "flex items-center gap-4 px-3 py-2.5",
+                      isMe
+                        ? "bg-carolina/10 shadow-[inset_3px_0_0_var(--carolina)]"
+                        : "bg-white/[0.015]",
                     )}
                   >
-                    <span className="w-8 text-center font-semibold tabular-nums">
+                    <span
+                      className={cn(
+                        "w-9 text-center text-xl font-bold",
+                        entry.rank <= 3
+                          ? "led"
+                          : "font-led text-muted-foreground",
+                      )}
+                    >
                       {entry.rank}
                     </span>
                     <ProfileAvatar profile={entry.profile} />
@@ -156,12 +172,8 @@ export function LeaderboardPage() {
                         @{entry.profile.handle}
                       </p>
                     </div>
-                    {entry.foundGolden && (
-                      <span className="text-sm text-amber-600 dark:text-amber-400">
-                        Golden Ram
-                      </span>
-                    )}
-                    <span className="w-16 text-right font-semibold tabular-nums">
+                    {entry.foundGolden && <GoldenRamTag />}
+                    <span className="led-blue w-20 text-right text-xl font-bold">
                       {entry.score}
                     </span>
                   </li>

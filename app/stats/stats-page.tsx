@@ -13,7 +13,7 @@ export function StatsPage() {
   return (
     <main className="mx-auto w-full max-w-3xl py-8">
       <GameNavigation />
-      <h1 className="mb-6 text-3xl font-bold tracking-tight">Your stats</h1>
+      <h1 className="font-display mb-6 text-4xl font-semibold">Your stats</h1>
 
       {stats.isPending && <p role="status">Loading your stats…</p>}
       {stats.isError &&

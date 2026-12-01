@@ -18,11 +18,19 @@ export function StatsGrid({ stats }: { stats: Stats }) {
     { label: "Golden Rams", value: stats.goldenRamsFound },
   ];
   return (
-    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <dl className="scoreboard grid grid-cols-2 gap-2 p-2 sm:grid-cols-4">
       {items.map(({ label, value }) => (
-        <div key={label} className="bg-muted rounded-md p-4 text-center">
-          <dt className="text-muted-foreground text-sm">{label}</dt>
-          <dd className="text-2xl font-bold tabular-nums">{value}</dd>
+        <div key={label} className="scoreboard-cell px-2 py-3 text-center">
+          <dt className="label-caps">{label}</dt>
+          <dd
+            className={
+              label === "Golden Rams"
+                ? "font-led text-gold mt-1 text-2xl font-bold tabular-nums"
+                : "led mt-1 text-2xl font-bold"
+            }
+          >
+            {value}
+          </dd>
         </div>
       ))}
     </dl>

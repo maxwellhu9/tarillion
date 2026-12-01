@@ -38,75 +38,60 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-oswald), var(--font-inter), sans-serif;
+  --font-led: var(--font-orbitron), ui-monospace, monospace;
+  --color-led: var(--led);
+  --color-gold: var(--gold);
+  --color-foul: var(--foul);
+  --color-carolina: var(--carolina);
+  --color-navy: var(--navy);
 }
 
-:root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.141 0.005 285.823);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.141 0.005 285.823);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.141 0.005 285.823);
-  --primary: oklch(0.21 0.006 285.885);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.705 0.015 286.067);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: oklch(0.21 0.006 285.885);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.967 0.001 286.375);
-  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.705 0.015 286.067);
-}
-
+/*
+ * Dean Dome scoreboard theme: a dark arena, Carolina blue lights, amber
+ * scoreboard digits, gold for the Golden Ram. One theme only (no light mode).
+ */
+:root,
 .dark {
-  --background: oklch(0.141 0.005 285.823);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.21 0.006 285.885);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.21 0.006 285.885);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.92 0.004 286.32);
-  --primary-foreground: oklch(0.21 0.006 285.885);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.705 0.015 286.067);
-  --accent: oklch(0.274 0.006 286.033);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.552 0.016 285.938);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.21 0.006 285.885);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.274 0.006 286.033);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.552 0.016 285.938);
+  --radius: 0.5rem;
+  --carolina: #7bafd4;
+  --navy: #13294b;
+  --led: #ffb547;
+  --gold: #f5c542;
+  --foul: #f2555a;
+
+  --background: #07101d;
+  --foreground: #eaf2fa;
+  --card: #0d1a2e;
+  --card-foreground: #eaf2fa;
+  --popover: #0d1a2e;
+  --popover-foreground: #eaf2fa;
+  --primary: #7bafd4;
+  --primary-foreground: #07101d;
+  --secondary: #16294a;
+  --secondary-foreground: #eaf2fa;
+  --muted: #12223b;
+  --muted-foreground: #8ea6c0;
+  --accent: #16294a;
+  --accent-foreground: #eaf2fa;
+  --destructive: #f2555a;
+  --border: rgb(123 175 212 / 0.16);
+  --input: rgb(123 175 212 / 0.28);
+  --ring: #7bafd4;
+  --chart-1: #7bafd4;
+  --chart-2: #ffb547;
+  --chart-3: #f5c542;
+  --chart-4: #4b9cd3;
+  --chart-5: #f2555a;
+  --sidebar: #0d1a2e;
+  --sidebar-foreground: #eaf2fa;
+  --sidebar-primary: #7bafd4;
+  --sidebar-primary-foreground: #07101d;
+  --sidebar-accent: #16294a;
+  --sidebar-accent-foreground: #eaf2fa;
+  --sidebar-border: rgb(123 175 212 / 0.16);
+  --sidebar-ring: #7bafd4;
 }
 
 @layer base {
@@ -128,5 +113,113 @@
   .no-scrollbar {
     -ms-overflow-style: none; /* IE and Edge */
     scrollbar-width: none; /* Firefox */
+  }
+}
+
+/* Arena lighting: a soft Carolina blue spotlight from above. */
+body {
+  background:
+    radial-gradient(
+      ellipse 80% 45% at 50% -10%,
+      rgb(123 175 212 / 0.18),
+      transparent 70%
+    ),
+    var(--background);
+}
+
+@layer components {
+  /* Condensed all-caps sports lettering for headings and labels. */
+  .font-display {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .label-caps {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.7rem;
+    color: var(--muted-foreground);
+  }
+
+  /* Glowing amber scoreboard digits. */
+  .led {
+    font-family: var(--font-led);
+    font-variant-numeric: tabular-nums;
+    color: var(--led);
+    text-shadow:
+      0 0 6px rgb(255 181 71 / 0.55),
+      0 0 18px rgb(255 181 71 / 0.25);
+  }
+  .led-blue {
+    font-family: var(--font-led);
+    font-variant-numeric: tabular-nums;
+    color: var(--carolina);
+    text-shadow: 0 0 8px rgb(123 175 212 / 0.5);
+  }
+
+  /* A scoreboard housing: dark panel, inner shadow, lit edge. */
+  .scoreboard {
+    background: linear-gradient(180deg, #0b1628 0%, #050b16 100%);
+    border: 1px solid rgb(123 175 212 / 0.22);
+    border-radius: var(--radius-lg);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      inset 0 -12px 24px rgb(0 0 0 / 0.45),
+      0 0 0 4px rgb(19 41 75 / 0.55),
+      0 18px 40px -20px rgb(123 175 212 / 0.35);
+  }
+  .scoreboard-cell {
+    background: #03070f;
+    border: 1px solid rgb(123 175 212 / 0.12);
+    border-radius: calc(var(--radius) - 2px);
+    box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.6);
+  }
+
+  /* UNC argyle, as a thin band under the header. */
+  .argyle-band {
+    height: 14px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Crect width='28' height='14' fill='%2313294b'/%3E%3Cpolygon points='14,0 28,7 14,14 0,7' fill='%237bafd4'/%3E%3Cpath d='M0 0 L28 14 M0 14 L28 0' stroke='%23ffffff' stroke-opacity='0.55' stroke-width='0.8' stroke-dasharray='2 2'/%3E%3C/svg%3E") repeat-x;
+    opacity: 0.9;
+  }
+
+  /* Scoreboard flash when the Golden Ram is found. */
+  .golden-flash {
+    animation: golden-flash 1.4s ease-out;
+  }
+  /* Quick pop on a correct answer. */
+  .score-pop {
+    animation: score-pop 0.5s ease-out;
+  }
+}
+
+@keyframes golden-flash {
+  0% {
+    box-shadow: 0 0 0 0 rgb(245 197 66 / 0.9);
+    background-color: rgb(245 197 66 / 0.25);
+  }
+  60% {
+    box-shadow: 0 0 40px 10px rgb(245 197 66 / 0.35);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+    background-color: transparent;
+  }
+}
+@keyframes score-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .golden-flash,
+  .score-pop {
+    animation: none;
   }
 }
