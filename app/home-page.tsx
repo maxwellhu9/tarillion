@@ -4,7 +4,8 @@ import { useState } from "react";
 import { GameBoard } from "@/components/game/board";
 import { GameNavigation } from "@/components/game/navigation";
 import { QueryError } from "@/components/game/query-error";
-import { Button } from "@/components/ui/button";
+import { periodLabel } from "@/components/scoreboard";
+import { cn } from "@/utils/cn";
 import type { Subject } from "@/server/models/auth";
 import { formatGameDate } from "@/utils/game";
 import { api } from "@/utils/trpc/api";
@@ -36,16 +37,29 @@ export default function HomePage({ user }: HomePageProps) {
   return (
     <main className="mx-auto w-full max-w-3xl space-y-6 py-8">
       <GameNavigation />
-      <div>
-        <h1 className="text-3xl font-bold">Today&apos;s prompts</h1>
-        <p className="text-muted-foreground mt-2">
-          Three rounds. Find the answers other Tar Heels miss.
-        </p>
-        {prompts[0]?.dailyDate && (
-          <p className="text-muted-foreground mt-1 text-sm">
-            {formatGameDate(prompts[0].dailyDate)} · Resets at midnight in
-            Chapel Hill
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="label-caps text-carolina">Today&apos;s game</p>
+          <h1 className="font-display mt-1 text-4xl font-semibold">
+            Today&apos;s prompts
+          </h1>
+          <p className="text-muted-foreground mt-2">
+            Three periods. Find the answers other Tar Heels miss.
           </p>
+          {prompts[0]?.dailyDate && (
+            <p className="label-caps mt-2">
+              {formatGameDate(prompts[0].dailyDate)} · Resets at midnight in
+              Chapel Hill
+            </p>
+          )}
+        </div>
+        {user && prompts.length > 0 && (
+          <div className="scoreboard min-w-40 px-5 py-3 text-center">
+            <p className="label-caps">Home</p>
+            <p className="led text-4xl font-black">
+              {scoresLoaded ? score : "–"}
+            </p>
+          </div>
         )}
       </div>
       {daily.isPending && <p role="status">Loading today&apos;s prompts…</p>}
@@ -63,7 +77,7 @@ export default function HomePage({ user }: HomePageProps) {
       )}
       {user && prompts.length > 0 && (
         <div className="space-y-2">
-          <p className="font-medium">
+          <p className="label-caps">
             Daily score: {scoresLoaded ? score : "…"} · {finished}/
             {prompts.length} rounds complete
           </p>
@@ -76,7 +90,7 @@ export default function HomePage({ user }: HomePageProps) {
             />
           )}
           {finished === 3 && (
-            <p className="text-muted-foreground">
+            <p className="font-display text-carolina">
               You&apos;ve completed today&apos;s challenge! Come back tomorrow
               for three new rounds.
             </p>
@@ -88,28 +102,53 @@ export default function HomePage({ user }: HomePageProps) {
         role="group"
         aria-label="Choose a daily round"
       >
-        {prompts.map((prompt, index) => (
-          <Button
-            key={prompt.id}
-            variant={selected?.id === prompt.id ? "secondary" : "outline"}
-            aria-pressed={selected?.id === prompt.id}
-            className="h-auto flex-col items-start gap-1 p-4 text-left whitespace-normal"
-            onClick={() => setSelectedId(prompt.id)}
-          >
-            <span>
-              Round {prompt.dailyPosition} · {prompt.category.name}
-            </span>
-            <span className="text-muted-foreground text-xs">
-              {user
-                ? plays[index]?.data
-                  ? `${plays[index].data?.score} pts · ${plays[index].data?.status === "finished" ? "Complete" : "In progress"}`
-                  : plays[index]?.isSuccess
-                    ? "Not started"
-                    : "Loading…"
-                : `${prompt.answerCount} answers`}
-            </span>
-          </Button>
-        ))}
+        {prompts.map((prompt, index) => {
+          const play = plays[index]?.data;
+          const active = selected?.id === prompt.id;
+          return (
+            <button
+              key={prompt.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setSelectedId(prompt.id)}
+              className={cn(
+                "scoreboard flex items-center gap-3 px-4 py-3 text-left transition-shadow",
+                active
+                  ? "border-carolina shadow-[0_0_0_1px_var(--carolina),0_0_24px_-6px_rgb(123_175_212/0.8)]"
+                  : "opacity-80 hover:opacity-100",
+              )}
+            >
+              <span
+                className={cn(
+                  "font-led w-12 shrink-0 text-2xl font-bold",
+                  active ? "text-carolina" : "text-muted-foreground",
+                )}
+              >
+                {periodLabel(prompt.dailyPosition)}
+              </span>
+              <span className="min-w-0">
+                <span className="font-display block truncate">
+                  {prompt.category.name}
+                </span>
+                <span className="text-muted-foreground block text-xs">
+                  {user
+                    ? play
+                      ? `${play.score} pts · ${play.status === "finished" ? "Complete" : "In progress"}`
+                      : plays[index]?.isSuccess
+                        ? "Not started"
+                        : "Loading…"
+                    : `${prompt.answerCount} answers`}
+                </span>
+              </span>
+              {play?.status === "finished" && (
+                <span
+                  aria-hidden
+                  className="bg-carolina ml-auto h-2 w-2 shrink-0 rounded-full shadow-[0_0_8px_var(--carolina)]"
+                />
+              )}
+            </button>
+          );
+        })}
       </div>
       {selected && (
         <GameBoard

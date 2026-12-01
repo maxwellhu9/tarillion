@@ -4,6 +4,13 @@ import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Fouls,
+  GoldenRamTag,
+  ScoreCell,
+  periodLabel,
+} from "@/components/scoreboard";
+import { cn } from "@/utils/cn";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, type RouterOutputs } from "@/utils/trpc/api";
@@ -30,6 +37,8 @@ export function GameBoard({
     error?: boolean;
   }>();
   const [confirmEnd, setConfirmEnd] = useState(false);
+  // Bumped when the Golden Ram is found, to replay the scoreboard flash.
+  const [goldenFlash, setGoldenFlash] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const daily = api.game.getMyDailyPlay.useQuery(
     { promptId: prompt.id },
@@ -67,13 +76,16 @@ export function GameBoard({
   const submit = api.game.submitGuess.useMutation({
     onSuccess: (result) => {
       savePlay(result.play);
+      if (result.guess?.isGolden) setGoldenFlash((n) => n + 1);
       setText("");
       setFeedback({
         message:
           result.result === "duplicate"
-            ? "You already tried that answer. No points or strike added."
+            ? "Already counted. No points, no foul."
             : result.result === "wrong"
-              ? "That answer didn't match. One strike added."
+              ? result.play.status === "finished"
+                ? "Fouled out. That's the final buzzer."
+                : "No match. Foul called."
               : `${result.guess?.matchedAnswer}: +${result.guess?.points} points${result.guess?.isGolden ? " — Golden Ram!" : "!"}`,
       });
       inputRef.current?.focus();
@@ -95,26 +107,40 @@ export function GameBoard({
     submit.mutate({ playId: play.id, text: text.trim() });
   }
 
+  const lastResult = submit.data?.result;
+
   return (
-    <Card>
-      <CardHeader>
-        <p className="text-muted-foreground text-sm">
-          {prompt.category.name} · {prompt.answerCount} answers
+    <Card className="overflow-hidden">
+      <CardHeader className="space-y-3 border-b bg-gradient-to-b from-white/[0.03] to-transparent">
+        <p className="label-caps flex flex-wrap gap-x-3">
+          {mode === "daily" && prompt.dailyPosition && (
+            <span className="text-carolina">
+              {periodLabel(prompt.dailyPosition)} period
+            </span>
+          )}
+          <span>{prompt.category.name}</span>
+          <span>{prompt.answerCount} answers</span>
         </p>
-        <CardTitle className="text-2xl">{prompt.question}</CardTitle>
+        <CardTitle className="font-display text-3xl leading-tight font-medium tracking-normal normal-case sm:text-4xl">
+          {prompt.question}
+        </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-6 pt-6">
         {!signedIn ? (
           <div className="space-y-3">
-            <p>Sign in to play and save your score.</p>
-            <Button asChild>
+            <p className="text-muted-foreground">
+              Sign in to play and save your score.
+            </p>
+            <Button asChild size="lg">
               <Link href="/login">Sign in to play</Link>
             </Button>
           </div>
         ) : (
           <>
             {mode === "daily" && daily.isPending && (
-              <p role="status">Loading your round…</p>
+              <p role="status" className="text-muted-foreground">
+                Loading your round…
+              </p>
             )}
             {mode === "daily" && daily.isError && (
               <QueryError
@@ -136,46 +162,59 @@ export function GameBoard({
                 : daily.isSuccess) && (
                 <div className="space-y-4">
                   <p className="text-muted-foreground">
-                    Name as many answers as you can. Three wrong guesses end the
-                    round. Find rare answers for more points and the hidden
-                    Golden Ram for a 250 point bonus.
+                    Name as many answers as you can. Three wrong guesses (fouls)
+                    end the round. Rare answers score more, and one hidden
+                    answer, the Golden Ram, is worth a 250 point bonus.
                   </p>
                   <Button
+                    size="lg"
                     disabled={busy}
                     onClick={() => {
                       setFeedback(undefined);
                       start.mutate({ promptId: prompt.id, mode });
                     }}
                   >
-                    {start.isPending ? "Starting…" : "Start or resume round"}
+                    {start.isPending ? "Starting…" : "Tip off"}
                   </Button>
                 </div>
               )}
             {play && (
               <>
-                <dl className="bg-muted grid grid-cols-3 gap-3 rounded-md p-4 text-center">
-                  <div>
-                    <dt className="text-muted-foreground text-sm">Score</dt>
-                    <dd className="text-2xl font-bold tabular-nums">
+                <dl
+                  key={goldenFlash}
+                  className={cn(
+                    "scoreboard grid grid-cols-3 gap-2 p-2",
+                    goldenFlash > 0 && "golden-flash",
+                  )}
+                >
+                  <ScoreCell label="Score">
+                    <span
+                      key={play.score}
+                      className={cn(
+                        "led inline-block text-3xl font-bold sm:text-4xl",
+                        lastResult === "correct" && "score-pop",
+                      )}
+                    >
                       {play.score}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted-foreground text-sm">Found</dt>
-                    <dd className="text-2xl font-bold tabular-nums">
+                    </span>
+                  </ScoreCell>
+                  <ScoreCell label="Found">
+                    <span className="led-blue text-2xl font-bold sm:text-3xl">
                       {found.length}/{prompt.answerCount}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted-foreground text-sm">Strikes</dt>
-                    <dd className="text-2xl font-bold tabular-nums">
-                      {play.strikes}/{play.maxStrikes}
-                    </dd>
-                  </div>
+                    </span>
+                  </ScoreCell>
+                  <ScoreCell label="Fouls">
+                    <Fouls strikes={play.strikes} max={play.maxStrikes} />
+                  </ScoreCell>
                 </dl>
                 {play.status === "in_progress" && (
                   <form onSubmit={submitGuess} className="space-y-2">
-                    <Label htmlFor={`guess-${prompt.id}`}>Your answer</Label>
+                    <Label
+                      htmlFor={`guess-${prompt.id}`}
+                      className="label-caps"
+                    >
+                      Your answer
+                    </Label>
                     <div className="flex gap-2">
                       <Input
                         ref={inputRef}
@@ -186,35 +225,64 @@ export function GameBoard({
                         autoComplete="off"
                         readOnly={busy}
                         required
+                        placeholder="Type one answer…"
+                        className="h-12 text-lg"
                       />
-                      <Button type="submit" disabled={busy || !text.trim()}>
+                      <Button
+                        type="submit"
+                        size="lg"
+                        className="h-12"
+                        disabled={busy || !text.trim()}
+                      >
                         {submit.isPending ? "Checking…" : "Guess"}
                       </Button>
                     </div>
                   </form>
                 )}
+                <div
+                  role={feedback?.error ? "alert" : "status"}
+                  aria-live="polite"
+                  className={cn(
+                    "font-display rounded-md px-3 text-sm transition-colors empty:hidden",
+                    feedback &&
+                      (feedback.error
+                        ? "border-foul/40 bg-foul/10 text-foul border py-2"
+                        : lastResult === "wrong"
+                          ? "border-foul/40 bg-foul/10 text-foul border py-2"
+                          : lastResult === "duplicate"
+                            ? "text-muted-foreground border py-2"
+                            : submit.data?.guess?.isGolden
+                              ? "border-gold/50 bg-gold/10 text-gold border py-2"
+                              : "border-carolina/40 bg-carolina/10 text-carolina border py-2"),
+                  )}
+                >
+                  {feedback?.message}
+                </div>
                 <section aria-label="Found answers" className="space-y-2">
-                  <h2 className="font-semibold">Found answers</h2>
+                  <h2 className="label-caps">Found answers</h2>
                   {found.length === 0 ? (
                     <p className="text-muted-foreground text-sm">
                       Your correct answers will appear here.
                     </p>
                   ) : (
-                    <ul className="divide-y rounded-md border">
-                      {found.map((guess) => (
+                    <ul className="divide-y overflow-hidden rounded-md border">
+                      {[...found].reverse().map((guess) => (
                         <li
                           key={guess.id}
-                          className="flex justify-between gap-3 p-3 text-sm"
+                          className="flex items-center justify-between gap-3 bg-white/[0.02] px-3 py-2.5"
                         >
-                          <span>
+                          <span className="font-medium">
                             {guess.matchedAnswer}
-                            {guess.isGolden && (
-                              <span className="ml-2 text-amber-600 dark:text-amber-400">
-                                Golden Ram
-                              </span>
-                            )}
+                            {guess.isGolden && <GoldenRamTag />}
                           </span>
-                          <span className="tabular-nums">+{guess.points}</span>
+                          <span
+                            className={cn(
+                              "font-led text-sm tabular-nums",
+                              guess.isGolden ? "text-gold" : "text-led",
+                            )}
+                          >
+                            +{guess.points}
+                          </span>
                         </li>
                       ))}
                     </ul>
@@ -277,16 +345,20 @@ export function GameBoard({
                           start.mutate({ promptId: prompt.id, mode });
                         }}
                       >
-                        {start.isPending ? "Starting…" : "Play this prompt again"}
+                        {start.isPending
+                          ? "Starting…"
+                          : "Play this prompt again"}
                       </Button>
                     )}
                   </>
                 )}
               </>
             )}
-            <div role={feedback?.error ? "alert" : "status"} aria-live="polite">
-              {feedback?.message}
-            </div>
+            {!play && feedback && (
+              <div role="alert" className="text-foul text-sm">
+                {feedback.message}
+              </div>
+            )}
           </>
         )}
       </CardContent>

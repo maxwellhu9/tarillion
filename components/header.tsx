@@ -8,7 +8,7 @@
 
 "use client";
 
-import { Gem, LogOut, UserRound, Users } from "lucide-react";
+import { LogOut, Settings, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { ProfileAvatar } from "./profile-avatar";
 import {
@@ -19,7 +19,6 @@ import {
 } from "./ui/dropdown-menu";
 import { createSupabaseComponentClient } from "@/utils/supabase/clients/component";
 import { useRouter } from "next/navigation";
-import { ModeToggle } from "./ui/mode-toggle";
 import { api } from "@/utils/trpc/api";
 
 export default function Header() {
@@ -34,54 +33,76 @@ export default function Header() {
   });
 
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between gap-2 px-3 pt-3">
-      {/* Link on the top left. */}
-      <Link href="/" className="flex items-center gap-3">
-        <Gem className="h-6 w-6" />
-        <p className="text-lg font-bold">Tarillion</p>
-      </Link>
-      {!data && (
-        <Link href="/login" className="text-sm underline underline-offset-4">
-          Sign in
+    <header className="shrink-0">
+      <div className="mx-auto flex h-16 max-w-3xl items-center justify-between gap-2 px-4">
+        <Link
+          href="/"
+          className="flex items-center gap-3"
+          aria-label="Tarillion home"
+        >
+          <span
+            aria-hidden
+            className="scoreboard led flex h-9 w-9 items-center justify-center text-lg font-black"
+          >
+            T
+          </span>
+          <span className="leading-none">
+            <span className="font-display block text-xl font-semibold">
+              Tarillion
+            </span>
+            <span className="label-caps block text-[0.6rem]">
+              Chapel Hill · Daily
+            </span>
+          </span>
         </Link>
-      )}
-      {data && (
-        <div className="flex items-center gap-3">
-          {/* Dark mode / light mode toggle. */}
-          <ModeToggle />
-          {/* Dropdown menu for the user, if it exists. */}
-          <DropdownMenu>
-            <DropdownMenuTrigger>
-              <ProfileAvatar profile={data} className="mt-1" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem
-                onClick={() => router.push(`/profile/${data.handle}`)}
-              >
-                <UserRound /> My Profile
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push("/friends")}>
-                <Users /> Friends
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={async () => {
-                  await supabase.auth.signOut();
-                  // Upon signing out, we need to hard-refresh the user profile
-                  // query so that the header profile photo updates to indicate
-                  // that there is no longer a valid user. We can select this
-                  // specific query to refresh in the React Query client by
-                  // supplying the query key.
-                  apiUtils.profiles.getAuthedUserProfile.invalidate();
-                  router.push("/login");
-                  router.refresh();
-                }}
-              >
-                <LogOut /> Sign Out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      )}
+        {!data && (
+          <Link
+            href="/login"
+            className="font-display border-carolina/40 text-carolina hover:bg-carolina/10 rounded-md border px-3 py-1.5 text-sm"
+          >
+            Sign in
+          </Link>
+        )}
+        {data && (
+          <div className="flex items-center gap-3">
+            {/* Dropdown menu for the user, if it exists. */}
+            <DropdownMenu>
+              <DropdownMenuTrigger>
+                <ProfileAvatar profile={data} className="mt-1" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  onClick={() => router.push(`/profile/${data.handle}`)}
+                >
+                  <UserRound /> My Profile
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => router.push("/friends")}>
+                  <Users /> Friends
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => router.push("/settings")}>
+                  <Settings /> Edit profile
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={async () => {
+                    await supabase.auth.signOut();
+                    // Upon signing out, we need to hard-refresh the user profile
+                    // query so that the header profile photo updates to indicate
+                    // that there is no longer a valid user. We can select this
+                    // specific query to refresh in the React Query client by
+                    // supplying the query key.
+                    apiUtils.profiles.getAuthedUserProfile.invalidate();
+                    router.push("/login");
+                    router.refresh();
+                  }}
+                >
+                  <LogOut /> Sign Out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        )}
+      </div>
+      <div className="argyle-band" aria-hidden />
     </header>
   );
 }

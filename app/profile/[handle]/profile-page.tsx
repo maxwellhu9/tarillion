@@ -1,5 +1,6 @@
 "use client";
 
+import { GameNavigation } from "@/components/game/navigation";
 import Link from "next/link";
 import { QueryError } from "@/components/game/query-error";
 import { useFriendActions } from "@/components/friends/use-friend-actions";
@@ -31,6 +32,7 @@ export default function ProfilePage({
   if (profile.isPending) {
     return (
       <main className="mx-auto w-full max-w-3xl py-8">
+        <GameNavigation />
         <p role="status">Loading profile…</p>
       </main>
     );
@@ -38,6 +40,7 @@ export default function ProfilePage({
   if (profile.isError) {
     return (
       <main className="mx-auto w-full max-w-3xl py-8">
+        <GameNavigation />
         {profile.error.data?.code === "NOT_FOUND" ? (
           <p>No player with the handle @{handle}.</p>
         ) : (
@@ -54,11 +57,14 @@ export default function ProfilePage({
   const isMe = viewerId === p.id;
   return (
     <main className="mx-auto w-full max-w-3xl space-y-6 py-8">
+      <GameNavigation />
       <Card>
         <CardContent className="flex flex-wrap items-center gap-4">
           <ProfileAvatar profile={p} className="h-20 w-20 text-2xl" />
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-2xl font-bold">{p.name}</h1>
+            <h1 className="font-display truncate text-3xl font-semibold">
+              {p.name}
+            </h1>
             <p className="text-muted-foreground">@{p.handle}</p>
             <p className="text-muted-foreground text-sm">
               Joined{" "}

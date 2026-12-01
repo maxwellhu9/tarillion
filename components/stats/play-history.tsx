@@ -1,6 +1,7 @@
 "use client";
 
 import { QueryError } from "@/components/game/query-error";
+import { GoldenRamTag } from "@/components/scoreboard";
 import { Button } from "@/components/ui/button";
 import { api } from "@/utils/trpc/api";
 
@@ -33,7 +34,7 @@ export function PlayHistory() {
 
   return (
     <div className="space-y-3">
-      <ul className="divide-y rounded-md border">
+      <ul className="divide-y overflow-hidden rounded-md border">
         {plays.map((play) => (
           <li
             key={play.id}
@@ -49,14 +50,12 @@ export function PlayHistory() {
                     day: "numeric",
                     year: "numeric",
                   })}`}
-                {play.foundGolden && (
-                  <span className="ml-2 text-amber-600 dark:text-amber-400">
-                    Golden Ram
-                  </span>
-                )}
+                {play.foundGolden && <GoldenRamTag />}
               </p>
             </div>
-            <span className="font-semibold tabular-nums">{play.score} pts</span>
+            <span className="font-led text-led text-sm tabular-nums">
+              {play.score} pts
+            </span>
           </li>
         ))}
       </ul>

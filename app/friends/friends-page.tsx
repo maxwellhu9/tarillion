@@ -1,5 +1,6 @@
 "use client";
 
+import { GameNavigation } from "@/components/game/navigation";
 import Link from "next/link";
 import { type ReactNode, useDeferredValue, useState } from "react";
 import { QueryError } from "@/components/game/query-error";
@@ -18,12 +19,15 @@ export default function FriendsPage() {
   const actions = useFriendActions();
   const { respond, remove, isPending } = actions;
 
-  const incoming = pending.data?.filter((f) => f.direction === "incoming") ?? [];
-  const outgoing = pending.data?.filter((f) => f.direction === "outgoing") ?? [];
+  const incoming =
+    pending.data?.filter((f) => f.direction === "incoming") ?? [];
+  const outgoing =
+    pending.data?.filter((f) => f.direction === "outgoing") ?? [];
 
   return (
     <main className="mx-auto w-full max-w-3xl space-y-6 py-8">
-      <h1 className="text-3xl font-bold">Friends</h1>
+      <GameNavigation />
+      <h1 className="font-display text-4xl font-semibold">Friends</h1>
       {actions.error && (
         <p role="alert" className="text-destructive text-sm">
           {actions.error.message}
@@ -161,7 +165,9 @@ function SearchCard({
           onChange={(e) => setQuery(e.target.value)}
         />
         {deferred && results.isSuccess && results.data.length === 0 && (
-          <p className="text-muted-foreground">No players match “{deferred}”.</p>
+          <p className="text-muted-foreground">
+            No players match “{deferred}”.
+          </p>
         )}
         {deferred && results.isError && (
           <QueryError
@@ -178,7 +184,9 @@ function SearchCard({
                 <Button
                   size="sm"
                   disabled={actions.isPending}
-                  onClick={() => actions.send.mutate({ handle: profile.handle })}
+                  onClick={() =>
+                    actions.send.mutate({ handle: profile.handle })
+                  }
                 >
                   Add
                 </Button>
