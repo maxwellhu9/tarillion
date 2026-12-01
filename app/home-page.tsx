@@ -127,8 +127,8 @@ export default function HomePage({ user }: HomePageProps) {
                 {periodLabel(prompt.dailyPosition)}
               </span>
               <span className="min-w-0">
-                <span className="font-display block">
-                  Round {prompt.dailyPosition} · {prompt.category.name}
+                <span className="font-display block truncate">
+                  {prompt.category.name}
                 </span>
                 <span className="text-muted-foreground block text-xs">
                   {user
