@@ -22,7 +22,7 @@ npm run dev
 - `app/` pages
 - `server/db/` schema, relations, seed data
 - `server/models/` Zod input and output types
-- `server/api/routers/` tRPC procedures (unfinished ones throw NOT_IMPLEMENTED)
+- `server/api/routers/` tRPC procedures
 - `utils/` Supabase and tRPC clients
 
 ## Game pages
