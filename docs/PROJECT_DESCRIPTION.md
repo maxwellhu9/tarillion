@@ -14,7 +14,7 @@ Stack: Next.js, TypeScript, tRPC, Drizzle ORM, Supabase (Postgres, Auth, Storage
 
 ### 1. Daily prompts
 
-- Description: Three shared UNC prompts per day, each played as its own round. The server checks each guess against the answer list, accepting alternate spellings. A correct guess earns points, a wrong guess is a strike, and three strikes ends that round. Strikes reset for each prompt. One scored attempt per prompt. The daily score is the total across all three rounds.
+- Description: Each day is one dive down the Old Well. Three shared UNC prompts are played in order as three questions, each a round with a 20 second timer. The server checks each guess against the answer list, accepting alternate spellings. A correct guess earns points and takes the diver deeper, so depth equals points. A wrong guess is a strike, and three strikes or running out of time ends that round. Strikes reset for each prompt. One scored attempt per prompt. Reach the Golden Ram cave at the bottom by finding the hidden Golden Ram. The daily score is the total across all three rounds.
 - User: All players.
 - Purpose: A short daily game whose results can be compared, since everyone plays the same prompts. Three prompts give variety and keep one unfamiliar topic from deciding the day.
 

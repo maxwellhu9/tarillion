@@ -27,7 +27,7 @@ npm run dev
 
 ## Game pages
 
-- `/`: today's three rounds and combined daily score
+- `/`: today's dive: three questions in order
 - `/unlimited`: choose a category and find a random playable prompt
 - `/archive`: browse past daily prompts by category, with pagination
 - `/unlimited/[promptId]`: play a selected prompt in Unlimited mode

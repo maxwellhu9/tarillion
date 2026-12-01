@@ -142,7 +142,7 @@ export function LeaderboardPage() {
                       "flex items-center gap-4 px-3 py-2.5",
                       isMe
                         ? "bg-carolina/10 shadow-[inset_3px_0_0_var(--carolina)]"
-                        : "bg-white/[0.015]",
+                        : "bg-card",
                     )}
                   >
                     <span
