@@ -17,7 +17,6 @@ import {
 } from "@/server/models/inputs";
 import { Profile } from "@/server/models/responses";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../trpc";
-import { notImplemented } from "./_todo";
 
 /** The signed-in user's profile. */
 const getAuthedUserProfile = protectedProcedure
@@ -43,20 +42,47 @@ const handleNewUser = protectedProcedure
     await db.insert(profilesTable).values({ id: ctx.subject.id, ...input });
   });
 
+async function findProfile(where: { id: string } | { handle: string }) {
+  const profile = await db.query.profilesTable.findFirst({ where });
+  if (!profile) {
+    throw new TRPCError({ code: "NOT_FOUND", message: "Profile not found." });
+  }
+  return Profile.parse(profile);
+}
+
 const getProfile = publicProcedure
   .input(ProfileIdentity)
   .output(Profile)
-  .query(notImplemented);
+  .query(({ input }) => findProfile({ id: input.profileId }));
 
 const getProfileByHandle = publicProcedure
   .input(ProfileHandle)
   .output(Profile)
-  .query(notImplemented);
+  .query(({ input }) => findProfile({ handle: input.handle }));
 
 const updateProfile = protectedProcedure
   .input(ProfileUpdate)
   .output(Profile)
-  .mutation(notImplemented);
+  .mutation(async ({ ctx, input }) => {
+    if (input.handle) {
+      const taken = await db.query.profilesTable.findFirst({
+        where: { handle: input.handle, id: { ne: ctx.subject.id } },
+      });
+      if (taken) {
+        throw new TRPCError({ code: "CONFLICT", message: "Handle is taken." });
+      }
+    }
+    if (input.name === undefined && input.handle === undefined) {
+      return findProfile({ id: ctx.subject.id });
+    }
+    const [profile] = await db
+      .update(profilesTable)
+      .set(input)
+      .where(eq(profilesTable.id, ctx.subject.id))
+      .returning();
+    if (!profile) throw new TRPCError({ code: "NOT_FOUND" });
+    return Profile.parse(profile);
+  });
 
 const updateAvatar = protectedProcedure
   .input(DraftProfileImage)
@@ -67,10 +93,22 @@ const updateAvatar = protectedProcedure
       .where(eq(profilesTable.id, ctx.subject.id));
   });
 
+/** Case-insensitive substring match on handle or name, excluding me. */
 const searchProfiles = protectedProcedure
   .input(ProfileSearch)
   .output(Profile.array())
-  .query(notImplemented);
+  .query(async ({ ctx, input }) => {
+    const pattern = `%${input.query.trim().replace(/[\\%_]/g, "\\$&")}%`;
+    const profiles = await db.query.profilesTable.findMany({
+      where: {
+        id: { ne: ctx.subject.id },
+        OR: [{ handle: { ilike: pattern } }, { name: { ilike: pattern } }],
+      },
+      orderBy: { handle: "asc" },
+      limit: 20,
+    });
+    return Profile.array().parse(profiles);
+  });
 
 export const profilesApiRouter = createTRPCRouter({
   getAuthedUserProfile,
