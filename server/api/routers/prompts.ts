@@ -29,10 +29,17 @@ const getDailyPrompts = publicProcedure
     return rows.map(toPrompt);
   });
 
+/** One prompt. Future daily prompts stay hidden until their day. */
 const getPrompt = publicProcedure
   .input(PromptIdentity)
   .output(Prompt)
-  .query(({ input }) => loadPrompt(input.promptId));
+  .query(async ({ input }) => {
+    const prompt = await loadPrompt(input.promptId);
+    if (prompt.dailyDate !== null && prompt.dailyDate > todayInChapelHill()) {
+      throw new TRPCError({ code: "NOT_FOUND", message: "Prompt not found." });
+    }
+    return prompt;
+  });
 
 /** Unlimited-only or past daily prompts; never today's or future rounds. */
 const getRandomPrompt = publicProcedure

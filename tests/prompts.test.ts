@@ -165,6 +165,15 @@ test("missing prompt returns NOT_FOUND", async () => {
   });
 });
 
+test("future daily prompts stay hidden until their day", async () => {
+  await assert.rejects(prompts.getPrompt({ promptId: 7 }), {
+    code: "NOT_FOUND",
+  });
+  assert.equal((await prompts.getPrompt({ promptId: 2 })).question, "Today first");
+  assert.equal((await prompts.getPrompt({ promptId: 6 })).question, "Older");
+  assert.equal((await prompts.getPrompt({ promptId: 8 })).question, "Unlimited only");
+});
+
 test("archive excludes today, future, and Unlimited-only prompts", async () => {
   const result = await prompts.getArchive({});
   assert.deepEqual(
