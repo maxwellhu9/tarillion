@@ -81,9 +81,11 @@ export function GameBoard({
       setFeedback({
         message:
           result.result === "duplicate"
-            ? "You already tried that answer. No points or strike added."
+            ? "Already counted. No points, no foul."
             : result.result === "wrong"
-              ? "That answer didn't match. One strike added."
+              ? result.play.status === "finished"
+                ? "Fouled out. That's the final buzzer."
+                : "No match. Foul called."
               : `${result.guess?.matchedAnswer}: +${result.guess?.points} points${result.guess?.isGolden ? " — Golden Ram!" : "!"}`,
       });
       inputRef.current?.focus();
@@ -111,7 +113,7 @@ export function GameBoard({
     <Card className="overflow-hidden">
       <CardHeader className="space-y-3 border-b bg-gradient-to-b from-white/[0.03] to-transparent">
         <p className="label-caps flex flex-wrap gap-x-3">
-          {prompt.dailyPosition && (
+          {mode === "daily" && prompt.dailyPosition && (
             <span className="text-carolina">
               {periodLabel(prompt.dailyPosition)} period
             </span>
