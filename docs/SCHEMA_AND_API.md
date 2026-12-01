@@ -191,7 +191,7 @@ type Guess = { id: number; rawText: string; matchedAnswer: string | null; points
 
 type Play = {
   id: number; prompt: Prompt; mode: "daily" | "unlimited"; status: "in_progress" | "finished";
-  score: number; strikes: number; maxStrikes: number; foundGolden: boolean;
+  score: number; strikes: number; maxStrikes: number; secondsLeft: number; foundGolden: boolean;
   startedAt: Date; finishedAt: Date | null; guesses: Guess[];
 };
 
@@ -217,6 +217,7 @@ type Paginated<T> = { items: T[]; nextCursor: number | null };
 - Correct: points = rarity = 100 x (1 - times_found / finished plays), between 5 and 100. Uses base_rarity until the prompt has 20 finished plays.
 - Golden Ram: 250 bonus points on top of rarity. One hidden answer per prompt, chosen in advance as a niche, rare answer with a base_rarity of at least 90. It does not change as players find it.
 - Repeat of an answer already found: no points, no strike.
+- Each round has 20 seconds from when it starts. Guesses more than 2 seconds late end the round with result `timeout`: no points, no strike.
 - Wrong: one strike. Three strikes finishes the play. Each prompt has its own strikes.
 - Daily score: the sum of the scores of that day's three daily plays. Prompts not played count as 0.
 - Daily streak: a day counts once all three daily prompts are finished.
@@ -259,7 +260,7 @@ getDailyPrompts returns today's three prompts in dailyPosition order. getArchive
 | startPlay | mutation | Auth | { promptId: number; mode: "daily" \| "unlimited" } | Play |
 | getPlay | query | Auth | { playId: number } | Play |
 | getMyDailyPlay | query | Auth | { promptId: number } | Play \| null |
-| submitGuess | mutation | Auth | { playId: number; text: string } | { result: "correct" \| "duplicate" \| "wrong"; guess: Guess \| null; play: Play } |
+| submitGuess | mutation | Auth | { playId: number; text: string } | { result: "correct" \| "duplicate" \| "wrong" \| "timeout"; guess: Guess \| null; play: Play } |
 | endPlay | mutation | Auth | { playId: number } | Play |
 | revealAnswers | query | Auth | { promptId: number } | RevealedAnswer[] |
 

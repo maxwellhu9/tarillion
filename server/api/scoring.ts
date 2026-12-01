@@ -4,6 +4,9 @@
  */
 
 export const MAX_STRIKES = 3;
+/** Time allowed per round, plus slack for network delay on the last guess. */
+export const ROUND_SECONDS = 20;
+export const GRACE_SECONDS = 2;
 export const GOLDEN_RAM_BONUS = 250;
 /** Below this many finished plays, a prompt uses each answer's base rarity. */
 export const MIN_PLAYS_FOR_LIVE_RARITY = 20;

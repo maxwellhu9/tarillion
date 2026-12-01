@@ -5,7 +5,7 @@
  */
 
 import { TRPCError } from "@trpc/server";
-import { and, count, eq, sql } from "drizzle-orm";
+import { and, count, eq, getTableColumns, sql } from "drizzle-orm";
 import { db } from "@/server/db";
 import { answersTable, guessesTable, playsTable } from "@/server/db/schema";
 import {
@@ -18,10 +18,12 @@ import { GuessResult, Play, RevealedAnswer } from "@/server/models/responses";
 import { loadPlay, loadPrompt } from "../loaders";
 import {
   GOLDEN_RAM_BONUS,
+  GRACE_SECONDS,
   MAX_STRIKES,
   matchAnswer,
   normalize,
   rarity,
+  ROUND_SECONDS,
   todayInChapelHill,
 } from "../scoring";
 import { createTRPCRouter, protectedProcedure } from "../trpc";
@@ -101,7 +103,10 @@ const submitGuess = protectedProcedure
     const result = await db.transaction(async (tx) => {
       // Lock the play row so two quick guesses can't both count.
       const [play] = await tx
-        .select()
+        .select({
+          ...getTableColumns(playsTable),
+          elapsed: sql<number>`extract(epoch from now() - ${playsTable.startedAt})`,
+        })
         .from(playsTable)
         .where(eq(playsTable.id, input.playId))
         .for("update");
@@ -109,6 +114,13 @@ const submitGuess = protectedProcedure
       if (play.profileId !== profileId) throw new TRPCError({ code: "FORBIDDEN" });
       if (play.status === "finished") {
         throw new TRPCError({ code: "BAD_REQUEST", message: "This round is over." });
+      }
+      if (Number(play.elapsed) > ROUND_SECONDS + GRACE_SECONDS) {
+        await tx
+          .update(playsTable)
+          .set({ status: "finished", finishedAt: new Date() })
+          .where(eq(playsTable.id, play.id));
+        return { result: "timeout" as const, guessId: null };
       }
 
       const answers = await tx

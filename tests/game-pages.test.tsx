@@ -38,6 +38,7 @@ const play: Play = {
   score: 40,
   strikes: 1,
   maxStrikes: 3,
+  secondsLeft: 12,
   foundGolden: false,
   startedAt: new Date("2026-11-29T12:00:00Z"),
   finishedAt: null,

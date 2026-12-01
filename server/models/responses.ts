@@ -50,6 +50,8 @@ export const Play = z.object({
   score: z.number(),
   strikes: z.number(),
   maxStrikes: z.number(),
+  /** Seconds left in the round (may be fractional); 0 when finished or expired. */
+  secondsLeft: z.number(),
   foundGolden: z.boolean(),
   startedAt: z.date({ coerce: true }),
   finishedAt: z.date({ coerce: true }).nullable(),
@@ -57,7 +59,7 @@ export const Play = z.object({
 });
 
 export const GuessResult = z.object({
-  result: z.enum(["correct", "duplicate", "wrong"]),
+  result: z.enum(["correct", "duplicate", "wrong", "timeout"]),
   guess: Guess.nullable(),
   play: Play,
 });
