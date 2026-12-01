@@ -18,7 +18,7 @@ export default function UnlimitedRound({
   return (
     <main className="mx-auto w-full max-w-3xl space-y-6 py-8">
       <GameNavigation />
-      <h1 className="text-3xl font-bold">Unlimited round</h1>
+      <h1 className="font-display text-4xl font-semibold">Unlimited round</h1>
       <p className="text-muted-foreground">
         Practice rounds count toward your stats, but not the daily leaderboard.
       </p>

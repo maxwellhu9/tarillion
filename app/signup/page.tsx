@@ -71,7 +71,7 @@ export default function SignUpPage() {
       },
     );
   };
-  
+
   return (
     <div className="bg-background flex min-h-[calc(100svh-164px)] flex-col items-center justify-center gap-6 p-6 md:p-10">
       <div className="w-full max-w-sm">
@@ -86,7 +86,9 @@ export default function SignUpPage() {
                   <Bird className="size-6" />
                 </div>
               </a>
-              <h1 className="text-xl font-bold">Welcome to Tarillion!</h1>
+              <h1 className="font-display text-2xl font-semibold">
+                Welcome to Tarillion!
+              </h1>
               <div className="text-center text-sm">
                 Already have an account?{" "}
                 <Link href="/login" className="underline underline-offset-4">

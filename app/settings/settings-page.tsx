@@ -1,5 +1,6 @@
 "use client";
 
+import { GameNavigation } from "@/components/game/navigation";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AtSign } from "lucide-react";
@@ -18,8 +19,9 @@ export default function SettingsPage({ user }: { user: Subject }) {
   const profile = api.profiles.getAuthedUserProfile.useQuery();
 
   return (
-    <main className="mx-auto w-full max-w-xl space-y-6 py-8">
-      <h1 className="text-3xl font-bold">Edit profile</h1>
+    <main className="mx-auto w-full max-w-3xl space-y-6 py-8">
+      <GameNavigation />
+      <h1 className="font-display text-4xl font-semibold">Edit profile</h1>
       {profile.isPending && <p role="status">Loading profile…</p>}
       {profile.isError && (
         <QueryError

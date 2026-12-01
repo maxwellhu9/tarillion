@@ -69,7 +69,9 @@ export default function LoginPage() {
                   <Bird className="size-6" />
                 </div>
               </a>
-              <h1 className="text-xl font-bold">Log in to Tarillion</h1>
+              <h1 className="font-display text-2xl font-semibold">
+                Log in to Tarillion
+              </h1>
               <div className="text-center text-sm">
                 Don&apos;t have an account?{" "}
                 <Link href="/signup" className="underline underline-offset-4">

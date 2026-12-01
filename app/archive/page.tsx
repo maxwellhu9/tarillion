@@ -21,7 +21,7 @@ export default function ArchivePage() {
   return (
     <main className="mx-auto w-full max-w-3xl py-8">
       <GameNavigation />
-      <h1 className="text-3xl font-bold">Archive</h1>
+      <h1 className="font-display text-4xl font-semibold">Archive</h1>
       <p className="text-muted-foreground mt-2 mb-6">
         Revisit past daily prompts in Unlimited mode. These rounds count toward
         your stats, but not the daily leaderboard.

@@ -9,6 +9,7 @@
  */
 
 import type { Metadata } from "next";
+import { Inter, Orbitron, Oswald } from "next/font/google";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import Header from "@/components/header";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -17,7 +18,16 @@ import "@/styles/globals.css";
 
 export const metadata: Metadata = {
   title: "Tarillion",
+  description: "The daily UNC trivia game where the rare answers win.",
 };
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const oswald = Oswald({ subsets: ["latin"], variable: "--font-oswald" });
+const orbitron = Orbitron({
+  subsets: ["latin"],
+  weight: ["500", "700", "900"],
+  variable: "--font-orbitron",
+});
 
 export default function RootLayout({
   children,
@@ -25,19 +35,22 @@ export default function RootLayout({
   return (
     // `suppressHydrationWarning` is required by `next-themes`, which updates
     // the `class` attribute on <html> before React hydrates.
-    <html lang="en" suppressHydrationWarning>
-      <body className="antialiased">
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${inter.variable} ${oswald.variable} ${orbitron.variable}`}
+    >
+      <body className="font-sans antialiased">
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
-          enableSystem
+          forcedTheme="dark"
           disableTransitionOnChange
         >
           <TRPCReactProvider>
             {/* The header is then shown above all pages. */}
-            <div className="flex h-screen flex-col px-4">
+            <div className="flex h-screen flex-col">
               <Header />
-              <ScrollArea className="flex flex-1 flex-col">
+              <ScrollArea className="flex flex-1 flex-col px-4">
                 {children}
               </ScrollArea>
             </div>
