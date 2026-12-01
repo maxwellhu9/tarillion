@@ -27,8 +27,11 @@ import {
 import { createTRPCRouter, protectedProcedure } from "../trpc";
 
 /** Number of finished plays (any mode) for a prompt. */
-async function finishedPlayCount(promptId: number) {
-  const [row] = await db
+async function finishedPlayCount(
+  promptId: number,
+  executor: Pick<typeof db, "select"> = db,
+) {
+  const [row] = await executor
     .select({ n: count() })
     .from(playsTable)
     .where(and(eq(playsTable.promptId, promptId), eq(playsTable.status, "finished")));
@@ -64,7 +67,10 @@ const startPlay = protectedProcedure
     // The unique index stops a second daily play if two requests race.
     await db.insert(playsTable).values({ profileId, promptId, mode }).onConflictDoNothing();
     const play = await db.query.playsTable.findFirst({
-      where: { profileId, promptId, mode, status: "in_progress" },
+      where:
+        mode === "daily"
+          ? { profileId, promptId, mode }
+          : { profileId, promptId, mode, status: "in_progress" },
       orderBy: { id: "desc" },
     });
     return loadPlay(play!.id, profileId);
@@ -123,7 +129,7 @@ const submitGuess = protectedProcedure
       let points = 0;
       let strikes = play.strikes;
       if (match) {
-        points = rarity(match, await finishedPlayCount(play.promptId));
+        points = rarity(match, await finishedPlayCount(play.promptId, tx));
         if (match.isGolden) points += GOLDEN_RAM_BONUS;
         await tx
           .update(answersTable)

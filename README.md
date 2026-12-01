@@ -43,6 +43,8 @@ npx tsc --noEmit
 npm run build
 ```
 
-Tests run prompt/category API queries against isolated in-memory PostgreSQL
-(PGlite), without Supabase credentials or a live database. The app and production
-build use the Supabase environment values described above.
+Tests run prompt/category queries and full gameplay rounds against isolated
+in-memory PostgreSQL (PGlite), without Supabase credentials or a live database.
+They cover daily attempt limits, scoring, strikes, answer reveals, ownership,
+Unlimited replay, and rendering of the game board and daily score. The app and
+production build use the Supabase environment values described above.
