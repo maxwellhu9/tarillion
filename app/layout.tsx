@@ -9,7 +9,7 @@
  */
 
 import type { Metadata } from "next";
-import { Inter, Orbitron, Oswald } from "next/font/google";
+import { Atkinson_Hyperlegible, Pixelify_Sans } from "next/font/google";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import Header from "@/components/header";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -21,12 +21,15 @@ export const metadata: Metadata = {
   description: "The daily UNC trivia game where the rare answers win.",
 };
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const oswald = Oswald({ subsets: ["latin"], variable: "--font-oswald" });
-const orbitron = Orbitron({
+const pixel = Pixelify_Sans({
   subsets: ["latin"],
-  weight: ["500", "700", "900"],
-  variable: "--font-orbitron",
+  weight: ["400", "600", "700"],
+  variable: "--font-pixel",
+});
+const body = Atkinson_Hyperlegible({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-body",
 });
 
 export default function RootLayout({
@@ -38,12 +41,12 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${oswald.variable} ${orbitron.variable}`}
+      className={`${pixel.variable} ${body.variable}`}
     >
       <body className="font-sans antialiased">
         <ThemeProvider
           attribute="class"
-          forcedTheme="dark"
+          forcedTheme="light"
           disableTransitionOnChange
         >
           <TRPCReactProvider>

@@ -33,7 +33,7 @@ export default function Header() {
   });
 
   return (
-    <header className="shrink-0">
+    <header className="border-ink shrink-0 border-b-2 bg-white">
       <div className="mx-auto flex h-16 max-w-3xl items-center justify-between gap-2 px-4">
         <Link
           href="/"
@@ -42,15 +42,15 @@ export default function Header() {
         >
           <span
             aria-hidden
-            className="scoreboard led flex h-9 w-9 items-center justify-center text-lg font-black"
+            className="bg-carolina border-ink font-display flex h-9 w-9 items-center justify-center rounded-[10px] border-2 text-lg font-bold shadow-[2px_2px_0_var(--ink)]"
           >
             T
           </span>
           <span className="leading-none">
-            <span className="font-display block text-xl font-semibold">
+            <span className="font-display block text-xl font-bold">
               Tarillion
             </span>
-            <span className="label-caps block text-[0.6rem]">
+            <span className="label-caps block text-[0.7rem]">
               Chapel Hill · Daily
             </span>
           </span>
@@ -58,7 +58,7 @@ export default function Header() {
         {!data && (
           <Link
             href="/login"
-            className="font-display border-carolina/40 text-carolina hover:bg-carolina/10 rounded-md border px-3 py-1.5 text-sm"
+            className="font-display border-ink bg-carolina hover:bg-carolina/80 rounded-xl border-2 px-3 py-1.5 text-sm font-bold shadow-[2px_2px_0_var(--ink)]"
           >
             Sign in
           </Link>
@@ -102,7 +102,6 @@ export default function Header() {
           </div>
         )}
       </div>
-      <div className="argyle-band" aria-hidden />
     </header>
   );
 }

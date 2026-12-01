@@ -132,7 +132,7 @@ export function LeaderboardPage() {
             </p>
           )}
           {entries && entries.length > 0 && (
-            <ol className="divide-y overflow-hidden rounded-md border">
+            <ol className="divide-y-2 divide-ink overflow-hidden rounded-xl border-2">
               {entries.map((entry) => {
                 const isMe = entry.profile.id === me.data?.id;
                 return (
@@ -142,7 +142,7 @@ export function LeaderboardPage() {
                       "flex items-center gap-4 px-3 py-2.5",
                       isMe
                         ? "bg-carolina/10 shadow-[inset_3px_0_0_var(--carolina)]"
-                        : "bg-white/[0.015]",
+                        : "bg-card",
                     )}
                   >
                     <span

@@ -386,3 +386,56 @@ test(
     assert.equal(saved.length, 1);
   },
 );
+
+async function ageRound(playId: number, seconds: number) {
+  await postgres.exec(
+    `UPDATE plays SET started_at = now() - interval '${seconds} seconds' WHERE id = ${playId}`,
+  );
+}
+
+test("a new round has the full time limit", async () => {
+  const play = await player.startPlay({ promptId: 1, mode: "daily" });
+  assert.ok(play.secondsLeft > 19 && play.secondsLeft <= 20);
+});
+
+test("a resumed round reports the time actually left", async () => {
+  const play = await player.startPlay({ promptId: 1, mode: "daily" });
+  await ageRound(play.id, 15);
+  const resumed = await player.getPlay({ playId: play.id });
+  assert.ok(resumed.secondsLeft > 4 && resumed.secondsLeft <= 5);
+});
+
+test("a guess within the grace period still counts", async () => {
+  const play = await player.startPlay({ promptId: 1, mode: "daily" });
+  await ageRound(play.id, 21);
+  const result = await player.submitGuess({ playId: play.id, text: "Carmichael" });
+  assert.equal(result.result, "correct");
+  assert.equal(result.play.secondsLeft, 0);
+});
+
+test("a late guess ends the round without scoring or a strike", async () => {
+  const play = await player.startPlay({ promptId: 1, mode: "daily" });
+  await ageRound(play.id, 23);
+  const result = await player.submitGuess({ playId: play.id, text: "Carmichael" });
+  assert.equal(result.result, "timeout");
+  assert.equal(result.guess, null);
+  assert.equal(result.play.status, "finished");
+  assert.equal(result.play.score, 0);
+  assert.equal(result.play.strikes, 0);
+  assert.equal(result.play.guesses.length, 0);
+});
+
+test("a finished round has no time left", async () => {
+  const play = await player.startPlay({ promptId: 1, mode: "daily" });
+  const ended = await player.endPlay({ playId: play.id });
+  assert.equal(ended.secondsLeft, 0);
+});
+
+test("an abandoned Unlimited round that ran out of time is replaced on start", async () => {
+  const stale = await player.startPlay({ promptId: 2, mode: "unlimited" });
+  await ageRound(stale.id, 30);
+  const fresh = await player.startPlay({ promptId: 2, mode: "unlimited" });
+  assert.notEqual(fresh.id, stale.id);
+  assert.ok(fresh.secondsLeft > 19);
+  assert.equal((await player.getPlay({ playId: stale.id })).status, "finished");
+});

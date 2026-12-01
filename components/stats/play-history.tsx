@@ -34,7 +34,7 @@ export function PlayHistory() {
 
   return (
     <div className="space-y-3">
-      <ul className="divide-y overflow-hidden rounded-md border">
+      <ul className="divide-y-2 divide-ink overflow-hidden rounded-xl border-2">
         {plays.map((play) => (
           <li
             key={play.id}

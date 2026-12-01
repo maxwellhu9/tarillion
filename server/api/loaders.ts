@@ -6,7 +6,7 @@
 import { TRPCError } from "@trpc/server";
 import { db } from "@/server/db";
 import { Play, Prompt } from "@/server/models/responses";
-import { MAX_STRIKES } from "./scoring";
+import { MAX_STRIKES, ROUND_SECONDS } from "./scoring";
 
 export const promptFields = {
   with: {
@@ -40,6 +40,10 @@ export async function loadPrompt(promptId: number) {
 export async function loadPlay(playId: number, profileId: string) {
   const row = await db.query.playsTable.findFirst({
     where: { id: playId },
+    extras: {
+      elapsed: (play, { sql }) =>
+        sql<number>`extract(epoch from now() - ${play.startedAt})`,
+    },
     with: {
       prompt: promptFields,
       guesses: {
@@ -56,6 +60,10 @@ export async function loadPlay(playId: number, profileId: string) {
     ...row,
     prompt: toPrompt(row.prompt),
     maxStrikes: MAX_STRIKES,
+    secondsLeft:
+      row.status === "finished"
+        ? 0
+        : Math.max(0, ROUND_SECONDS - Number(row.elapsed)),
     guesses: row.guesses.map((g) => ({
       ...g,
       matchedAnswer: g.answer?.text ?? null,

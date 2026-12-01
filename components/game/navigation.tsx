@@ -12,13 +12,13 @@ const LINKS = [
   { href: "/stats", label: "Stats" },
 ];
 
-/** Main tab bar, styled like the lit segments of an arena scoreboard. */
+/** Main tab bar: a white outlined pill row, the active tab filled Carolina. */
 export function GameNavigation() {
   const pathname = usePathname();
   return (
     <nav
       aria-label="Main"
-      className="scoreboard mb-8 flex flex-wrap gap-1 p-1.5"
+      className="border-ink mb-8 flex flex-wrap gap-1 rounded-full border-2 bg-white p-1 shadow-[3px_3px_0_var(--ink)]"
     >
       {LINKS.map(({ href, label }) => {
         const active =
@@ -29,10 +29,10 @@ export function GameNavigation() {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "font-display flex-1 rounded-md px-3 py-2 text-center text-sm whitespace-nowrap transition-colors",
+              "font-display flex-1 rounded-full border-2 px-3 py-1.5 text-center text-sm font-semibold whitespace-nowrap transition-colors",
               active
-                ? "bg-carolina text-navy shadow-[0_0_16px_-2px_rgb(123_175_212/0.8)]"
-                : "text-muted-foreground hover:text-foreground hover:bg-white/5",
+                ? "bg-carolina border-ink text-ink"
+                : "text-muted-foreground hover:text-ink hover:bg-secondary border-transparent",
             )}
           >
             {label}

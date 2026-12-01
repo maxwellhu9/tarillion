@@ -23,11 +23,7 @@ export function StatsGrid({ stats }: { stats: Stats }) {
         <div key={label} className="scoreboard-cell px-2 py-3 text-center">
           <dt className="label-caps">{label}</dt>
           <dd
-            className={
-              label === "Golden Rams"
-                ? "font-led text-gold mt-1 text-2xl font-bold tabular-nums"
-                : "led mt-1 text-2xl font-bold"
-            }
+            className="led mt-1 text-2xl font-bold"
           >
             {value}
           </dd>
