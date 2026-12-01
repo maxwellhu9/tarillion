@@ -134,7 +134,11 @@ export function GameBoard({
       savePlay(updated);
       setMessage({ text: END_TITLES[endReason(updated)] });
     },
-    onError: showError,
+    onError: (error) => {
+      // Let the effect below try again.
+      endedRef.current = null;
+      showError(error);
+    },
   });
   const busy = start.isPending || submit.isPending || end.isPending;
 
@@ -175,6 +179,18 @@ export function GameBoard({
 
   const finished = play?.status === "finished";
   const reason = finished ? endReason(play) : null;
+
+  // When a question we watched being played ends, the input unmounts; move
+  // focus to the end card's heading (not Descend, so a late Enter can't skip it).
+  const endHeadingRef = useRef<HTMLHeadingElement>(null);
+  const sawActiveRef = useRef(false);
+  useEffect(() => {
+    if (active) sawActiveRef.current = true;
+    else if (reason && sawActiveRef.current) {
+      sawActiveRef.current = false;
+      endHeadingRef.current?.focus();
+    }
+  }, [active, reason]);
   const outOfTime = reason === "time";
   const feet = depthBefore + (play?.score ?? 0);
   const light = active
@@ -307,7 +323,11 @@ export function GameBoard({
   } else if (play && reason) {
     card = (
       <>
-        <h2 className="font-display text-[21px] leading-tight font-semibold">
+        <h2
+          ref={endHeadingRef}
+          tabIndex={-1}
+          className="font-display text-[21px] leading-tight font-semibold outline-none"
+        >
           {END_TITLES[reason]}
         </h2>
         <p className="mt-1">
@@ -320,13 +340,8 @@ export function GameBoard({
           </Button>
         )}
         {mode === "unlimited" && (
-          <Button
-            size="lg"
-            className="mt-3 w-full"
-            disabled={busy}
-            onClick={startPlay}
-          >
-            {start.isPending ? "Starting…" : "Play another"}
+          <Button asChild size="lg" className="mt-3 w-full">
+            <Link href="/unlimited">Play another</Link>
           </Button>
         )}
       </>
@@ -359,14 +374,17 @@ export function GameBoard({
         }
       >
         {card}
-        <p
-          role={message?.error ? "alert" : "status"}
-          className={cn(
-            "mt-2 text-sm empty:hidden",
-            message?.error && "font-semibold",
-          )}
-        >
-          {message?.text}
+        <div role="status" aria-live="polite">
+          <p className="mt-2 text-sm empty:hidden">
+            {!message?.error && message?.text}
+          </p>
+          {/* Said once per question as the clock crosses 5 s. */}
+          <span className="sr-only">
+            {active && secondsLeft <= 5 ? "5 seconds left" : ""}
+          </span>
+        </div>
+        <p role="alert" className="mt-2 text-sm font-semibold empty:hidden">
+          {message?.error && message.text}
         </p>
       </DiveFrame>
       {mode === "unlimited" && play && finished && <AnswerReveal play={play} />}

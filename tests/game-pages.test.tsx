@@ -10,7 +10,7 @@ import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.share
 import HomePage from "@/app/home-page";
 import ArchivePage from "@/app/archive/page";
 import UnlimitedPage from "@/app/unlimited/page";
-import { GameBoard } from "@/components/game/board";
+import { endReason, GameBoard } from "@/components/game/board";
 import { AnswerReveal } from "@/components/game/reveal";
 import { api, type RouterOutputs } from "@/utils/trpc/api";
 
@@ -116,6 +116,29 @@ function seedDaily(client: QueryClient, plays: (Play | null)[]) {
   );
 }
 
+test("endReason says why a finished question ended", () => {
+  assert.equal(endReason({ ...play, strikes: 3 }), "guesses");
+  assert.equal(
+    endReason({ ...play, prompt: { ...prompt, answerCount: 1 } }),
+    "all",
+  );
+  assert.equal(endReason(play), "time");
+});
+
+test("a live time warning and a separate alert region are always present", () => {
+  const markup = render(
+    createElement(GameBoard, { prompt, mode: "daily", signedIn: true }),
+    (client) =>
+      client.setQueryData(
+        getQueryKey(api.game.getMyDailyPlay, { promptId: 1 }, "query"),
+        { ...play, secondsLeft: 4.5 },
+      ),
+  );
+  assert.match(markup, /role="status" aria-live="polite"/);
+  assert.match(markup, /role="alert"/);
+  assert.match(markup, /5 seconds left/);
+});
+
 test("guests see the first question and must sign in", () => {
   const markup = render(
     createElement(GameBoard, { prompt, mode: "daily", signedIn: false }),
@@ -182,6 +205,7 @@ test("a question that ran out of time waits for Descend", () => {
   assert.match(markup, /Time&#x27;s up!/);
   assert.match(markup, /You found 1 and dropped 40 ft on this question/);
   assert.match(markup, /Descend to question 2/);
+  assert.match(markup, /<h2 tabindex="-1"/);
   assert.doesNotMatch(markup, /<input/);
 });
 

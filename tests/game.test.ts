@@ -430,3 +430,12 @@ test("a finished round has no time left", async () => {
   const ended = await player.endPlay({ playId: play.id });
   assert.equal(ended.secondsLeft, 0);
 });
+
+test("an abandoned Unlimited round that ran out of time is replaced on start", async () => {
+  const stale = await player.startPlay({ promptId: 2, mode: "unlimited" });
+  await ageRound(stale.id, 30);
+  const fresh = await player.startPlay({ promptId: 2, mode: "unlimited" });
+  assert.notEqual(fresh.id, stale.id);
+  assert.ok(fresh.secondsLeft > 19);
+  assert.equal((await player.getPlay({ playId: stale.id })).status, "finished");
+});

@@ -58,6 +58,22 @@ const startPlay = protectedProcedure
       throw new TRPCError({ code: "BAD_REQUEST", message: "This prompt is not available yet." });
     }
 
+    // An abandoned Unlimited round whose time ran out is over; start fresh.
+    if (mode === "unlimited") {
+      await db
+        .update(playsTable)
+        .set({ status: "finished", finishedAt: new Date() })
+        .where(
+          and(
+            eq(playsTable.profileId, profileId),
+            eq(playsTable.promptId, promptId),
+            eq(playsTable.mode, "unlimited"),
+            eq(playsTable.status, "in_progress"),
+            sql`extract(epoch from now() - ${playsTable.startedAt}) > ${ROUND_SECONDS + GRACE_SECONDS}`,
+          ),
+        );
+    }
+
     const existing = await db.query.playsTable.findFirst({
       where:
         mode === "daily"
