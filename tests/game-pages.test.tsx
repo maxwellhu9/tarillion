@@ -7,9 +7,10 @@ import { httpBatchLink } from "@trpc/client";
 import { getQueryKey } from "@trpc/react-query";
 import superjson from "superjson";
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
-import HomePage from "@/app/home-page";
-import ArchivePage from "@/app/archive/page";
-import UnlimitedPage from "@/app/unlimited/page";
+import HomePage from "@/app/(site)/home-page";
+import ArchivePage from "@/app/(site)/archive/page";
+import UnlimitedPage from "@/app/(site)/unlimited/page";
+import DivePage from "@/app/dive/dive-page";
 import { endReason, GameBoard } from "@/components/game/board";
 import { AnswerReveal } from "@/components/game/reveal";
 import { api, type RouterOutputs } from "@/utils/trpc/api";
@@ -116,13 +117,31 @@ function seedDaily(client: QueryClient, plays: (Play | null)[]) {
   );
 }
 
+const guess = (
+  rawText: string,
+  matchedAnswer: string | null,
+  isGolden = false,
+) => ({
+  id: 1,
+  rawText,
+  matchedAnswer,
+  points: matchedAnswer ? 40 : 0,
+  isGolden,
+  guessedAt: new Date(),
+});
+const done: Play = { ...play, status: "finished", secondsLeft: 0 };
+
 test("endReason says why a finished question ended", () => {
-  assert.equal(endReason({ ...play, strikes: 3 }), "guesses");
   assert.equal(
-    endReason({ ...play, prompt: { ...prompt, answerCount: 1 } }),
-    "all",
+    endReason({ ...done, guesses: [guess("Carmichael Hall", "Carmichael")] }),
+    "correct",
   );
-  assert.equal(endReason(play), "time");
+  assert.equal(
+    endReason({ ...done, guesses: [guess("old east", "Old East", true)] }),
+    "golden",
+  );
+  assert.equal(endReason({ ...done, guesses: [guess("Nope", null)] }), "wrong");
+  assert.equal(endReason({ ...done, guesses: [] }), "time");
 });
 
 test("a live time warning and a separate alert region are always present", () => {
@@ -139,9 +158,9 @@ test("a live time warning and a separate alert region are always present", () =>
   assert.match(markup, /5 seconds left/);
 });
 
-test("guests see the first question and must sign in", () => {
+test("guests see the question and must sign in", () => {
   const markup = render(
-    createElement(GameBoard, { prompt, mode: "daily", signedIn: false }),
+    createElement(GameBoard, { prompt, mode: "unlimited", signedIn: false }),
   );
   assert.match(markup, /Name a UNC residence hall/);
   assert.match(markup, /href="\/login"/);
@@ -163,29 +182,29 @@ test("an unstarted question hides its text behind Start the dive", () => {
         null,
       ),
   );
+  assert.match(markup, /Question 1 of 3/);
   assert.match(markup, /Start the dive/);
   assert.doesNotMatch(markup, /Name a UNC residence hall/);
 });
 
-test("an active question shows the timer, found answers, hearts and depth", () => {
+test("an active question shows the timer, one answer box and depth", () => {
   const markup = render(
     createElement(GameBoard, { prompt, mode: "daily", signedIn: true }),
     (client) =>
       client.setQueryData(
         getQueryKey(api.game.getMyDailyPlay, { promptId: 1 }, "query"),
-        play,
+        { ...play, score: 0, guesses: [] },
       ),
   );
   assert.match(markup, /Name a UNC residence hall/);
   assert.match(markup, /role="progressbar"/);
-  assert.match(markup, /Carmichael/);
-  assert.match(markup, /40 ft/);
-  assert.match(markup, /1 of 3 wrong answers/);
+  assert.match(markup, /0 ft/);
   assert.match(markup, /Drop/);
-  assert.doesNotMatch(markup, /Old East/);
+  assert.equal(markup.match(/<input/g)?.length, 1);
+  assert.doesNotMatch(markup, /wrong answers/);
 });
 
-test("a question that ran out of time waits for Descend", () => {
+test("a wrong answer ends the question and waits for Descend", () => {
   const markup = render(
     createElement(GameBoard, {
       prompt,
@@ -199,29 +218,81 @@ test("a question that ran out of time waits for Descend", () => {
     (client) =>
       client.setQueryData(
         getQueryKey(api.game.getMyDailyPlay, { promptId: 1 }, "query"),
-        { ...play, status: "finished", strikes: 0, secondsLeft: 0 },
+        { ...done, score: 0, guesses: [guess("Nope", null)] },
       ),
   );
-  assert.match(markup, /Time&#x27;s up!/);
-  assert.match(markup, /You found 1 and dropped 40 ft on this question/);
+  assert.match(markup, /Not an answer/);
+  assert.match(markup, /Your answer: Nope/);
+  assert.match(markup, /\+0 ft/);
   assert.match(markup, /Descend to question 2/);
   assert.match(markup, /<h2 tabindex="-1"/);
   assert.doesNotMatch(markup, /<input/);
 });
 
-test("the home page opens on the first unfinished question with depth carried over", () => {
+test("a correct answer says Nice find! with the feet dropped", () => {
   const markup = render(
-    createElement(HomePage, { user: { id: "player" } }),
-    (client) => seedDaily(client, [finished(1, 120), null, null]),
+    createElement(GameBoard, { prompt, mode: "daily", signedIn: true }),
+    (client) =>
+      client.setQueryData(
+        getQueryKey(api.game.getMyDailyPlay, { promptId: 1 }, "query"),
+        { ...done, guesses: [guess("Carmichael Hall", "Carmichael")] },
+      ),
   );
-  assert.match(markup, /Question 2 of 3/);
-  assert.match(markup, /120 ft/);
-  assert.doesNotMatch(markup, /Question text/);
+  assert.match(markup, /Nice find!/);
+  assert.match(markup, /Your answer: Carmichael Hall/);
+  assert.match(markup, /\+40 ft/);
 });
 
-test("the home page shows the dive results when all three are finished", () => {
+test("the home page asks guests to sign in instead of descending", () => {
+  const markup = render(createElement(HomePage, { user: null }), (client) =>
+    seedDaily(client, []),
+  );
+  assert.match(markup, /Sign in to dive/);
+  assert.match(
+    markup,
+    /Three questions\. One answer each, 20 seconds to give it\./,
+  );
+  assert.doesNotMatch(markup, /href="\/dive"/);
+});
+
+test("the home page offers Descend before today's dive", () => {
   const markup = render(
     createElement(HomePage, { user: { id: "player" } }),
+    (client) => seedDaily(client, [null, null, null]),
+  );
+  assert.match(markup, /Descend/);
+  assert.match(markup, /href="\/dive"/);
+});
+
+test("the home page shows today's result once the dive is finished", () => {
+  const markup = render(
+    createElement(HomePage, { user: { id: "player" } }),
+    (client) =>
+      seedDaily(client, [finished(1, 120), finished(2, 90), finished(3, 60)]),
+  );
+  assert.match(markup, /You reached 270 ft/);
+  assert.match(markup, /See your results/);
+  assert.doesNotMatch(markup, />Descend</);
+});
+
+test("the dive opens on the first unfinished question with depth carried over", () => {
+  const markup = render(
+    createElement(DivePage, { user: { id: "player" } }),
+    (client) =>
+      seedDaily(client, [
+        finished(1, 120),
+        { ...play, id: 2, prompt: prompts[1], score: 0, guesses: [] },
+        null,
+      ]),
+  );
+  assert.match(markup, /Question 2 of 3/);
+  assert.equal(markup.match(/<input/g)?.length, 1);
+  assert.match(markup, /120 ft/);
+});
+
+test("the dive shows the results when all three are finished", () => {
+  const markup = render(
+    createElement(DivePage, { user: { id: "player" } }),
     (client) => {
       seedDaily(client, [finished(1, 300), finished(2, 250), finished(3, 200)]);
       for (const id of [1, 2, 3])
@@ -234,6 +305,15 @@ test("the home page shows the dive results when all three are finished", () => {
   assert.match(markup, /Reached the bottom!/);
   assert.match(markup, /750 ft/);
   assert.match(markup, /Question text 3/);
+  assert.match(markup, /href="\/"/);
+});
+
+test("guests on the dive see the surface and sign in", () => {
+  const markup = render(createElement(DivePage, { user: null }), (client) =>
+    seedDaily(client, []),
+  );
+  assert.match(markup, /Sign in to dive/);
+  assert.doesNotMatch(markup, /<input/);
 });
 
 test("the reveal shows this round's found and missed answers even after earlier Unlimited attempts", () => {

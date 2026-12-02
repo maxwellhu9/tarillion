@@ -1,10 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { Chip, DiveFrame } from "@/components/dive/dive-frame";
 import { GameBoard } from "@/components/game/board";
-import { GameNavigation } from "@/components/game/navigation";
 import { QueryError } from "@/components/game/query-error";
-import { Button } from "@/components/ui/button";
 import { api } from "@/utils/trpc/api";
 
 export default function UnlimitedRound({
@@ -15,15 +13,25 @@ export default function UnlimitedRound({
   signedIn: boolean;
 }) {
   const prompt = api.prompts.getPrompt.useQuery({ promptId }, { retry: false });
+  if (prompt.data)
+    return (
+      <GameBoard
+        key={promptId}
+        prompt={prompt.data}
+        mode="unlimited"
+        signedIn={signedIn}
+      />
+    );
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-6 py-8">
-      <GameNavigation />
-      <h1 className="font-display text-4xl font-semibold">Unlimited round</h1>
-      <p className="text-muted-foreground">
-        Practice rounds count toward your stats, but not the daily leaderboard.
-      </p>
-      {prompt.isPending && <p role="status">Loading the prompt…</p>}
-      {prompt.isError && (
+    <DiveFrame
+      title="Unlimited round"
+      exitHref="/unlimited"
+      feet={0}
+      light={0.5}
+      lantern
+      hud={<Chip>Unlimited</Chip>}
+    >
+      {prompt.isError ? (
         <QueryError
           message={
             prompt.error.data?.code === "NOT_FOUND"
@@ -32,23 +40,9 @@ export default function UnlimitedRound({
           }
           retry={() => void prompt.refetch()}
         />
+      ) : (
+        <p role="status">Loading the prompt…</p>
       )}
-      {prompt.data && (
-        <GameBoard
-          key={promptId}
-          prompt={prompt.data}
-          mode="unlimited"
-          signedIn={signedIn}
-        />
-      )}
-      <div className="flex flex-wrap gap-3">
-        <Button asChild variant="outline">
-          <Link href="/unlimited">Choose another prompt</Link>
-        </Button>
-        <Button asChild variant="outline">
-          <Link href="/archive">Back to archive</Link>
-        </Button>
-      </div>
-    </main>
+    </DiveFrame>
   );
 }

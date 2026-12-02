@@ -2,17 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import {
-  Chip,
-  DiveFrame,
-  FoundChips,
-  Steps,
-} from "@/components/dive/dive-frame";
-import { Hearts } from "@/components/dive/hearts";
+import { Chip, DiveFrame, Steps } from "@/components/dive/dive-frame";
 import { useSecondsLeft } from "@/components/dive/use-seconds-left";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MAX_GUESSES, ROUND_SECONDS } from "@/server/api/scoring";
+import { ROUND_SECONDS } from "@/server/api/scoring";
 import { cn } from "@/utils/cn";
 import { api, type RouterOutputs } from "@/utils/trpc/api";
 import { QueryError } from "./query-error";
@@ -21,17 +15,19 @@ import { AnswerReveal } from "./reveal";
 type Prompt = RouterOutputs["prompts"]["getPrompt"];
 type Play = RouterOutputs["game"]["getPlay"];
 
-/** Why a finished play ended. */
-export function endReason(play: Play): "time" | "guesses" | "all" {
-  if (play.strikes >= play.maxStrikes) return "guesses";
-  const found = play.guesses.filter((guess) => guess.matchedAnswer !== null);
-  return found.length >= play.prompt.answerCount ? "all" : "time";
+/** Why a finished play ended: by its one answer, or by the clock. */
+export function endReason(play: Play): "correct" | "golden" | "wrong" | "time" {
+  const [guess] = play.guesses;
+  if (!guess) return "time";
+  if (guess.matchedAnswer === null) return "wrong";
+  return guess.isGolden ? "golden" : "correct";
 }
 
 const END_TITLES = {
+  correct: "Nice find!",
+  golden: "Golden Ram!",
+  wrong: "Not an answer",
   time: "Time's up!",
-  guesses: "Out of guesses",
-  all: "You found them all!",
 };
 
 export function GameBoard({
@@ -66,7 +62,6 @@ export function GameBoard({
     text: string;
     golden?: boolean;
   } | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
   const daily = api.game.getMyDailyPlay.useQuery(
     { promptId: prompt.id },
     { enabled: signedIn && mode === "daily", retry: false },
@@ -104,7 +99,8 @@ export function GameBoard({
     onSuccess: ({ result, guess, play: updated }) => {
       savePlay(updated);
       setText("");
-      let said = "";
+      let said =
+        updated.status === "finished" ? END_TITLES[endReason(updated)] : "";
       if (result === "correct" && guess) {
         const golden = guess.isGolden ? ", Golden Ram!" : "";
         setPop({
@@ -112,20 +108,9 @@ export function GameBoard({
           text: `+${guess.points} ft${golden}`,
           golden: guess.isGolden,
         });
-        said = `${guess.matchedAnswer}, +${guess.points} ft${golden}`;
-      } else if (result === "wrong") {
-        const left = updated.maxStrikes - updated.strikes;
-        said =
-          left > 0
-            ? `Not an answer. ${left} wrong answer${left === 1 ? "" : "s"} left.`
-            : "Not an answer.";
-      } else if (result === "duplicate") {
-        said = "You already tried that one.";
+        said = `${said} ${guess.matchedAnswer}, +${guess.points} ft.`;
       }
-      if (updated.status === "finished")
-        said = `${said} ${END_TITLES[endReason(updated)]}`.trim();
       setMessage({ text: said });
-      inputRef.current?.focus();
     },
     onError: showError,
   });
@@ -201,8 +186,7 @@ export function GameBoard({
   const questionLabel = questionNumber
     ? `Question ${questionNumber} of ${questionCount}`
     : prompt.category.name;
-  const found =
-    play?.guesses.filter((guess) => guess.matchedAnswer !== null) ?? [];
+  const answer = play?.guesses[0]?.rawText;
   const waiting =
     signedIn &&
     !play &&
@@ -247,7 +231,10 @@ export function GameBoard({
           {questionLabel}
         </h2>
         <p className="mt-1 mb-3 text-sm">
-          You&apos;ll have {ROUND_SECONDS} seconds and {MAX_GUESSES} answer. Rarer answers drop you deeper.
+          You&apos;ll have {ROUND_SECONDS} seconds for one answer. Rarer answers
+          drop you deeper.
+          {mode === "unlimited" &&
+            " Practice rounds count toward your stats, not the daily leaderboard."}
         </p>
         <Button
           size="lg"
@@ -290,7 +277,6 @@ export function GameBoard({
             Your answer
           </label>
           <Input
-            ref={inputRef}
             id={`guess-${prompt.id}`}
             value={text}
             onChange={(event) => setText(event.target.value)}
@@ -300,7 +286,7 @@ export function GameBoard({
             autoFocus
             readOnly={busy}
             required
-            placeholder="Type an answer"
+            placeholder="Your one answer"
             className="border-ink h-11 flex-1 rounded-xl border-2 bg-white text-base"
           />
           <Button
@@ -312,11 +298,6 @@ export function GameBoard({
             Drop
           </Button>
         </form>
-        {found.length === 0 ? (
-          <p className="mt-2.5 text-sm">Your answers show up here.</p>
-        ) : (
-          <FoundChips guesses={play.guesses} />
-        )}
       </>
     );
   } else if (play && reason) {
@@ -330,9 +311,16 @@ export function GameBoard({
           {END_TITLES[reason]}
         </h2>
         <p className="mt-1">
-          You found {found.length} and dropped {play.score} ft on this question.
+          {answer === undefined
+            ? "No answer in time."
+            : `Your answer: ${answer}`}
         </p>
-        <FoundChips guesses={play.guesses} />
+        <p className="font-display mt-1 text-2xl font-bold">+{play.score} ft</p>
+        {mode === "unlimited" && (
+          <div className="mt-3">
+            <AnswerReveal play={play} />
+          </div>
+        )}
         {mode === "daily" && onDescend && (
           <Button size="lg" className="mt-3 w-full" onClick={onDescend}>
             {descendLabel}
@@ -348,45 +336,36 @@ export function GameBoard({
   }
 
   return (
-    <div className="space-y-6">
-      <DiveFrame
-        feet={feet}
-        light={light}
-        lantern={!outOfTime}
-        dark={outOfTime ? 0.45 : 0}
-        pop={pop}
-        hud={
-          <>
-            <Chip>
-              {questionNumber && (
-                <Steps current={questionNumber} count={questionCount} />
-              )}
-              {questionLabel}
-            </Chip>
-            <Chip>
-              <Hearts
-                used={play?.strikes ?? 0}
-                max={play?.maxStrikes ?? MAX_GUESSES}
-              />
-            </Chip>
-          </>
-        }
-      >
-        {card}
-        <div role="status" aria-live="polite">
-          <p className="mt-2 text-sm empty:hidden">
-            {!message?.error && message?.text}
-          </p>
-          {/* Said once per question as the clock crosses 5 s. */}
-          <span className="sr-only">
-            {active && secondsLeft <= 5 ? "5 seconds left" : ""}
-          </span>
-        </div>
-        <p role="alert" className="mt-2 text-sm font-semibold empty:hidden">
-          {message?.error && message.text}
+    <DiveFrame
+      title={mode === "daily" ? "Today's dive" : "Unlimited round"}
+      exitHref={mode === "daily" ? "/" : "/unlimited"}
+      feet={feet}
+      light={light}
+      lantern={!outOfTime}
+      dark={outOfTime ? 0.45 : 0}
+      pop={pop}
+      hud={
+        <Chip>
+          {questionNumber && (
+            <Steps current={questionNumber} count={questionCount} />
+          )}
+          {questionLabel}
+        </Chip>
+      }
+    >
+      {card}
+      <div role="status" aria-live="polite">
+        <p className="mt-2 text-sm empty:hidden">
+          {!message?.error && message?.text}
         </p>
-      </DiveFrame>
-      {mode === "unlimited" && play && finished && <AnswerReveal play={play} />}
-    </div>
+        {/* Said once per question as the clock crosses 5 s. */}
+        <span className="sr-only">
+          {active && secondsLeft <= 5 ? "5 seconds left" : ""}
+        </span>
+      </div>
+      <p role="alert" className="mt-2 text-sm font-semibold empty:hidden">
+        {message?.error && message.text}
+      </p>
+    </DiveFrame>
   );
 }

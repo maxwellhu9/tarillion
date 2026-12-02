@@ -59,7 +59,6 @@
   --color-foul: var(--foul);
   --color-carolina: var(--carolina);
   --color-navy: var(--navy);
-  --color-heart: var(--heart);
   --color-ink: var(--ink);
 }
 
@@ -74,7 +73,6 @@
   --navy: #1f2340;
   --led: #1f2340;
   --gold: #f5c542;
-  --heart: #ef5b6a;
   --foul: #ef5b6a;
 
   --background: #e8f2fa;
