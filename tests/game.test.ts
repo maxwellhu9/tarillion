@@ -12,6 +12,7 @@ import {
   promptsTable,
 } from "@/server/db/schema";
 import { gameApiRouter } from "@/server/api/routers/game";
+import { statsApiRouter } from "@/server/api/routers/stats";
 import { todayInChapelHill } from "@/server/api/scoring";
 
 const postgres = new PGlite();
@@ -392,4 +393,26 @@ test("an abandoned Unlimited round that ran out of time is replaced on start", a
   assert.notEqual(fresh.id, stale.id);
   assert.ok(fresh.secondsLeft > 19);
   assert.equal((await player.getPlay({ playId: stale.id })).status, "finished");
+});
+
+test("best depth is the deepest day of daily plays", async () => {
+  const play = (promptId: number, score: number, mode: "daily" | "unlimited" = "daily") => ({
+    profileId: "player",
+    promptId,
+    mode,
+    score,
+    status: "finished" as const,
+    finishedAt: new Date(),
+  });
+  await memory.insert(playsTable).values([
+    play(1, 50),
+    play(5, 70),
+    play(3, 200),
+    play(2, 300, "unlimited"),
+    { ...play(6, 99), status: "in_progress", finishedAt: null },
+  ]);
+  const stats = await statsApiRouter.createCaller({ subject: { id: "player" } }).getMyStats();
+  assert.equal(stats.bestDepth, 200);
+  const none = await statsApiRouter.createCaller({ subject: { id: "other" } }).getMyStats();
+  assert.equal(none.bestDepth, 0);
 });

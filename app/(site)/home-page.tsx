@@ -103,8 +103,8 @@ export default function HomePage({ user }: HomePageProps) {
         {stats.data && (
           <p className="mb-3 text-sm">
             Streak: <b>{stats.data.currentDailyStreak}</b> day
-            {stats.data.currentDailyStreak === 1 ? "" : "s"} · Best answer:{" "}
-            <b>{stats.data.bestScore} ft</b>
+            {stats.data.currentDailyStreak === 1 ? "" : "s"} · Best depth:{" "}
+            <b>{stats.data.bestDepth.toLocaleString("en-US")} ft</b>
           </p>
         )}
         {daily.isPending && (

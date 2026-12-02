@@ -201,7 +201,8 @@ type LeaderboardEntry = { rank: number; profile: Profile; score: number; foundGo
 
 type Stats = {
   gamesPlayed: number; dailyGamesPlayed: number; currentDailyStreak: number; longestDailyStreak: number;
-  bestScore: number; averageScore: number; answersFound: number; goldenRamsFound: number;
+  bestScore: number; bestDepth: number; averageScore: number; answersFound: number; goldenRamsFound: number;
+  // bestDepth: the most feet from one day's finished daily plays (0 if none).
 };
 
 type PlaySummary = { id: number; promptId: number; question: string; mode: "daily" | "unlimited"; score: number; foundGolden: boolean; finishedAt: Date | null };
