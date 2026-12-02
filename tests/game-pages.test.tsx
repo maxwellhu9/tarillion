@@ -7,7 +7,7 @@ import { httpBatchLink } from "@trpc/client";
 import { getQueryKey } from "@trpc/react-query";
 import superjson from "superjson";
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
-import HomePage from "@/app/(site)/home-page";
+import HomePage from "@/app/home-page";
 import ArchivePage from "@/app/(site)/archive/page";
 import UnlimitedPage from "@/app/(site)/unlimited/page";
 import DivePage from "@/app/dive/dive-page";
