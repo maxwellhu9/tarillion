@@ -66,7 +66,7 @@
  * - Interstates: Wikipedia "List of Interstate Highways in North Carolina"
  * - Lakes, mountains: Wikipedia "List of lakes in North Carolina", "List of mountains in North Carolina"
  * - Hurricanes: Wikipedia "List of North Carolina hurricanes (2000–present)"
- * - Fact-check fixes (Dec 2, 2026): .superpowers/sdd/questions/fact-check.md
+ * - Fact-checked Dec 2, 2026
  * - Draft picks 2022–2026: Wikipedia "List of North Carolina Tar Heels in the NFL draft" / "...NBA draft";
  *   no UNC NFL picks in 2026 (Bleacher Report, NBC Sports); Veesaar No. 52 in 2026 (goheels.com, AJC)
  * - Duke 2021–22 to 2025–26 rosters: each season's Wikipedia team article (2025–26 as of Nov 2025)
