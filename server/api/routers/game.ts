@@ -34,7 +34,9 @@ async function finishedPlayCount(
   const [row] = await executor
     .select({ n: count() })
     .from(playsTable)
-    .where(and(eq(playsTable.promptId, promptId), eq(playsTable.status, "finished")));
+    .where(
+      and(eq(playsTable.promptId, promptId), eq(playsTable.status, "finished")),
+    );
   return row.n;
 }
 
@@ -49,11 +51,21 @@ const startPlay = protectedProcedure
     const today = todayInChapelHill();
 
     if (mode === "daily" && prompt.dailyDate !== today) {
-      throw new TRPCError({ code: "BAD_REQUEST", message: "This is not today's prompt." });
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: "This is not today's prompt.",
+      });
     }
     // Today's and future daily prompts can't be played early in Unlimited.
-    if (mode === "unlimited" && prompt.dailyDate !== null && prompt.dailyDate >= today) {
-      throw new TRPCError({ code: "BAD_REQUEST", message: "This prompt is not available yet." });
+    if (
+      mode === "unlimited" &&
+      prompt.dailyDate !== null &&
+      prompt.dailyDate >= today
+    ) {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: "This prompt is not available yet.",
+      });
     }
 
     // An abandoned Unlimited round whose time ran out is over; start fresh.
@@ -81,7 +93,10 @@ const startPlay = protectedProcedure
     if (existing) return loadPlay(existing.id, profileId);
 
     // The unique index stops a second daily play if two requests race.
-    await db.insert(playsTable).values({ profileId, promptId, mode }).onConflictDoNothing();
+    await db
+      .insert(playsTable)
+      .values({ profileId, promptId, mode })
+      .onConflictDoNothing();
     const play = await db.query.playsTable.findFirst({
       where:
         mode === "daily"
@@ -103,7 +118,11 @@ const getMyDailyPlay = protectedProcedure
   .output(Play.nullable())
   .query(async ({ ctx, input }) => {
     const play = await db.query.playsTable.findFirst({
-      where: { profileId: ctx.subject.id, promptId: input.promptId, mode: "daily" },
+      where: {
+        profileId: ctx.subject.id,
+        promptId: input.promptId,
+        mode: "daily",
+      },
     });
     return play ? loadPlay(play.id, ctx.subject.id) : null;
   });
@@ -124,10 +143,15 @@ const submitGuess = protectedProcedure
         .from(playsTable)
         .where(eq(playsTable.id, input.playId))
         .for("update");
-      if (!play) throw new TRPCError({ code: "NOT_FOUND", message: "Play not found." });
-      if (play.profileId !== profileId) throw new TRPCError({ code: "FORBIDDEN" });
+      if (!play)
+        throw new TRPCError({ code: "NOT_FOUND", message: "Play not found." });
+      if (play.profileId !== profileId)
+        throw new TRPCError({ code: "FORBIDDEN" });
       if (play.status === "finished") {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "This round is over." });
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "This round is over.",
+        });
       }
       if (Number(play.elapsed) > ROUND_SECONDS + GRACE_SECONDS) {
         await tx
@@ -158,7 +182,12 @@ const submitGuess = protectedProcedure
 
       const [guess] = await tx
         .insert(guessesTable)
-        .values({ playId: play.id, answerId: match?.id ?? null, rawText: input.text, points })
+        .values({
+          playId: play.id,
+          answerId: match?.id ?? null,
+          rawText: input.text,
+          points,
+        })
         .returning({ id: guessesTable.id });
 
       await tx
@@ -167,13 +196,15 @@ const submitGuess = protectedProcedure
           score: play.score + points,
           strikes,
           foundGolden: play.foundGolden || (match?.isGolden ?? false),
-          // One answer per question: any guess finishes the play.
-          status: "finished" as const,
-          finishedAt: new Date(),
+          // Wrong guesses are free; the first correct answer finishes the play.
+          ...(match && { status: "finished" as const, finishedAt: new Date() }),
         })
         .where(eq(playsTable.id, play.id));
 
-      return { result: match ? ("correct" as const) : ("wrong" as const), guessId: guess.id };
+      return {
+        result: match ? ("correct" as const) : ("wrong" as const),
+        guessId: guess.id,
+      };
     });
 
     const play = await loadPlay(input.playId, profileId);
@@ -193,7 +224,12 @@ const endPlay = protectedProcedure
     await db
       .update(playsTable)
       .set({ status: "finished", finishedAt: new Date() })
-      .where(and(eq(playsTable.id, input.playId), eq(playsTable.status, "in_progress")));
+      .where(
+        and(
+          eq(playsTable.id, input.playId),
+          eq(playsTable.status, "in_progress"),
+        ),
+      );
     return loadPlay(input.playId, ctx.subject.id);
   });
 
@@ -212,12 +248,18 @@ const revealAnswers = protectedProcedure
       with: { guesses: { columns: { answerId: true } } },
     });
 
-    const isPastDaily = prompt.dailyDate !== null && prompt.dailyDate < todayInChapelHill();
+    const isPastDaily =
+      prompt.dailyDate !== null && prompt.dailyDate < todayInChapelHill();
     if (!isPastDaily && !myPlays.some((p) => p.status === "finished")) {
-      throw new TRPCError({ code: "FORBIDDEN", message: "Finish the round first." });
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "Finish the round first.",
+      });
     }
 
-    const found = new Set(myPlays.flatMap((p) => p.guesses.map((g) => g.answerId)));
+    const found = new Set(
+      myPlays.flatMap((p) => p.guesses.map((g) => g.answerId)),
+    );
     const finished = await finishedPlayCount(input.promptId);
     const answers = await db.query.answersTable.findMany({
       where: { promptId: input.promptId },

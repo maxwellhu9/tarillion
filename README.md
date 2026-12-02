@@ -45,6 +45,6 @@ npm run build
 
 Tests run prompt/category queries and full gameplay rounds against isolated
 in-memory PostgreSQL (PGlite), without Supabase credentials or a live database.
-They cover daily attempt limits, scoring, one answer per question, answer reveals, ownership,
+They cover daily attempt limits, scoring, unlimited wrong guesses, answer reveals, ownership,
 Unlimited replay, and rendering of the game board and daily score. The app and
 production build use the Supabase environment values described above.

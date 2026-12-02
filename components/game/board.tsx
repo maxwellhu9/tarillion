@@ -15,18 +15,21 @@ import { AnswerReveal } from "./reveal";
 type Prompt = RouterOutputs["prompts"]["getPrompt"];
 type Play = RouterOutputs["game"]["getPlay"];
 
-/** Why a finished play ended: by its one answer, or by the clock. */
-export function endReason(play: Play): "correct" | "golden" | "wrong" | "time" {
-  const [guess] = play.guesses;
+/** The play's correct answer, if it found one (wrong guesses don't end it). */
+function foundGuess(play: Play) {
+  return play.guesses.find((guess) => guess.matchedAnswer !== null);
+}
+
+/** Why a finished play ended: by a correct answer, or by the clock. */
+export function endReason(play: Play): "correct" | "golden" | "time" {
+  const guess = foundGuess(play);
   if (!guess) return "time";
-  if (guess.matchedAnswer === null) return "wrong";
   return guess.isGolden ? "golden" : "correct";
 }
 
 const END_TITLES = {
   correct: "Nice find!",
   golden: "Golden Ram!",
-  wrong: "Not an answer",
   time: "Time's up!",
 };
 
@@ -56,7 +59,13 @@ export function GameBoard({
   const utils = api.useUtils();
   const [playId, setPlayId] = useState<number>();
   const [text, setText] = useState("");
-  const [message, setMessage] = useState<{ text: string; error?: boolean }>();
+  // `id` replays the announcement when the same text repeats ("Try again").
+  const [message, setMessage] = useState<{
+    text: string;
+    error?: boolean;
+    id?: number;
+  }>();
+  const inputRef = useRef<HTMLInputElement>(null);
   const [pop, setPop] = useState<{
     key: number;
     text: string;
@@ -99,6 +108,11 @@ export function GameBoard({
     onSuccess: ({ result, guess, play: updated }) => {
       savePlay(updated);
       setText("");
+      if (result === "wrong") {
+        setMessage({ text: "Not an answer. Try again.", id: Date.now() });
+        inputRef.current?.focus();
+        return;
+      }
       let said =
         updated.status === "finished" ? END_TITLES[endReason(updated)] : "";
       if (result === "correct" && guess) {
@@ -186,7 +200,7 @@ export function GameBoard({
   const questionLabel = questionNumber
     ? `Question ${questionNumber} of ${questionCount}`
     : prompt.category.name;
-  const answer = play?.guesses[0]?.rawText;
+  const answer = play ? foundGuess(play)?.rawText : undefined;
   const waiting =
     signedIn &&
     !play &&
@@ -231,8 +245,8 @@ export function GameBoard({
           {questionLabel}
         </h2>
         <p className="mt-1 mb-3 text-sm">
-          You&apos;ll have {ROUND_SECONDS} seconds for one answer. Rarer answers
-          drop you deeper.
+          You&apos;ll have {ROUND_SECONDS} seconds to find a right answer. Wrong
+          guesses are free. Rarer answers drop you deeper.
           {mode === "unlimited" &&
             " Practice rounds count toward your stats, not the daily leaderboard."}
         </p>
@@ -277,6 +291,7 @@ export function GameBoard({
             Your answer
           </label>
           <Input
+            ref={inputRef}
             id={`guess-${prompt.id}`}
             value={text}
             onChange={(event) => setText(event.target.value)}
@@ -286,7 +301,7 @@ export function GameBoard({
             autoFocus
             readOnly={busy}
             required
-            placeholder="Your one answer"
+            placeholder="Your answer"
             className="border-ink h-11 flex-1 rounded-xl border-2 bg-white text-base"
           />
           <Button
@@ -360,7 +375,11 @@ export function GameBoard({
     >
       {card}
       <div role="status" aria-live="polite">
-        <p className="mt-2 text-sm empty:hidden">
+        {/* After the question ends the card shows the same thing, so screen readers only. */}
+        <p
+          key={message?.id}
+          className={cn("mt-2 text-sm empty:hidden", !active && "sr-only")}
+        >
           {!message?.error && message?.text}
         </p>
         {/* Said once per question as the clock crosses 5 s. */}

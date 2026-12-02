@@ -223,7 +223,10 @@ test("Unlimited resumes an active round and creates a fresh round after completi
 
 test("a correct first answer scores and finishes the question", async () => {
   const play = await player.startPlay({ promptId: 1, mode: "daily" });
-  const result = await player.submitGuess({ playId: play.id, text: "Old East" });
+  const result = await player.submitGuess({
+    playId: play.id,
+    text: "Old East",
+  });
   assert.equal(result.result, "correct");
   assert.equal(result.play.status, "finished");
   assert.equal(result.play.score, 95 + 250);
@@ -232,26 +235,46 @@ test("a correct first answer scores and finishes the question", async () => {
 
 test("an alias counts, and revealing answers works after the question", async () => {
   const play = await player.startPlay({ promptId: 1, mode: "daily" });
-  await assert.rejects(player.revealAnswers({ promptId: 1 }), { code: "FORBIDDEN" });
-  const result = await player.submitGuess({ playId: play.id, text: "Carmichael Hall" });
+  await assert.rejects(player.revealAnswers({ promptId: 1 }), {
+    code: "FORBIDDEN",
+  });
+  const result = await player.submitGuess({
+    playId: play.id,
+    text: "Carmichael Hall",
+  });
   assert.equal(result.guess?.matchedAnswer, "Carmichael");
   assert.equal(result.play.score, 40);
   const answers = await player.revealAnswers({ promptId: 1 });
-  assert.deepEqual(answers.map((a) => a.foundByMe), [false, true]);
+  assert.deepEqual(
+    answers.map((a) => a.foundByMe),
+    [false, true],
+  );
 });
 
-test("a wrong first answer scores 0 and finishes the question", async () => {
+test("wrong answers keep the question open until a correct one", async () => {
   const play = await player.startPlay({ promptId: 1, mode: "daily" });
-  const result = await player.submitGuess({ playId: play.id, text: "Nope Hall" });
-  assert.equal(result.result, "wrong");
+  for (const text of ["Nope Hall", "Nope Hall", "Also Wrong"]) {
+    const result = await player.submitGuess({ playId: play.id, text });
+    assert.equal(result.result, "wrong");
+    assert.equal(result.play.status, "in_progress");
+    assert.equal(result.play.score, 0);
+  }
+  const result = await player.submitGuess({
+    playId: play.id,
+    text: "Carmichael",
+  });
+  assert.equal(result.result, "correct");
   assert.equal(result.play.status, "finished");
-  assert.equal(result.play.score, 0);
+  assert.equal(result.play.score, 40);
 });
 
-test("a second answer is rejected", async () => {
+test("an answer after a correct one is rejected", async () => {
   const play = await player.startPlay({ promptId: 1, mode: "daily" });
   await player.submitGuess({ playId: play.id, text: "Carmichael" });
-  await assert.rejects(player.submitGuess({ playId: play.id, text: "Old East" }), /This round is over/);
+  await assert.rejects(
+    player.submitGuess({ playId: play.id, text: "Old East" }),
+    /This round is over/,
+  );
 });
 
 test("guess scoring uses the transaction connection", async (t) => {
@@ -363,7 +386,10 @@ test("a resumed round reports the time actually left", async () => {
 test("a guess within the grace period still counts", async () => {
   const play = await player.startPlay({ promptId: 1, mode: "daily" });
   await ageRound(play.id, 21);
-  const result = await player.submitGuess({ playId: play.id, text: "Carmichael" });
+  const result = await player.submitGuess({
+    playId: play.id,
+    text: "Carmichael",
+  });
   assert.equal(result.result, "correct");
   assert.equal(result.play.secondsLeft, 0);
 });
@@ -371,7 +397,10 @@ test("a guess within the grace period still counts", async () => {
 test("a late guess ends the round without scoring or a strike", async () => {
   const play = await player.startPlay({ promptId: 1, mode: "daily" });
   await ageRound(play.id, 23);
-  const result = await player.submitGuess({ playId: play.id, text: "Carmichael" });
+  const result = await player.submitGuess({
+    playId: play.id,
+    text: "Carmichael",
+  });
   assert.equal(result.result, "timeout");
   assert.equal(result.guess, null);
   assert.equal(result.play.status, "finished");
@@ -396,7 +425,11 @@ test("an abandoned Unlimited round that ran out of time is replaced on start", a
 });
 
 test("best depth is the deepest day of daily plays", async () => {
-  const play = (promptId: number, score: number, mode: "daily" | "unlimited" = "daily") => ({
+  const play = (
+    promptId: number,
+    score: number,
+    mode: "daily" | "unlimited" = "daily",
+  ) => ({
     profileId: "player",
     promptId,
     mode,
@@ -404,15 +437,21 @@ test("best depth is the deepest day of daily plays", async () => {
     status: "finished" as const,
     finishedAt: new Date(),
   });
-  await memory.insert(playsTable).values([
-    play(1, 150),
-    play(5, 100),
-    play(3, 200),
-    play(2, 300, "unlimited"),
-    { ...play(6, 99), status: "in_progress", finishedAt: null },
-  ]);
-  const stats = await statsApiRouter.createCaller({ subject: { id: "player" } }).getMyStats();
+  await memory
+    .insert(playsTable)
+    .values([
+      play(1, 150),
+      play(5, 100),
+      play(3, 200),
+      play(2, 300, "unlimited"),
+      { ...play(6, 99), status: "in_progress", finishedAt: null },
+    ]);
+  const stats = await statsApiRouter
+    .createCaller({ subject: { id: "player" } })
+    .getMyStats();
   assert.equal(stats.bestDepth, 250);
-  const none = await statsApiRouter.createCaller({ subject: { id: "other" } }).getMyStats();
+  const none = await statsApiRouter
+    .createCaller({ subject: { id: "other" } })
+    .getMyStats();
   assert.equal(none.bestDepth, 0);
 });

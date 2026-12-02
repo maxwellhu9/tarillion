@@ -85,8 +85,8 @@ export default function HomePage({ user }: HomePageProps) {
           Today&apos;s dive
         </h1>
         <p className="mt-1 mb-3">
-          Three questions. One answer each, 20 seconds to give it. Rarer answers
-          drop you deeper.
+          Three questions, 20 seconds each to find a right answer. Wrong guesses
+          are free; rarer answers drop you deeper.
         </p>
         {prompts.length > 0 && (
           <ul

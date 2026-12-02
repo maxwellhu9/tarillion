@@ -140,7 +140,15 @@ test("endReason says why a finished question ended", () => {
     endReason({ ...done, guesses: [guess("old east", "Old East", true)] }),
     "golden",
   );
-  assert.equal(endReason({ ...done, guesses: [guess("Nope", null)] }), "wrong");
+  // Wrong guesses don't end a question; the correct one after them does.
+  assert.equal(
+    endReason({
+      ...done,
+      guesses: [guess("Nope", null), guess("Carmichael Hall", "Carmichael")],
+    }),
+    "correct",
+  );
+  assert.equal(endReason({ ...done, guesses: [guess("Nope", null)] }), "time");
   assert.equal(endReason({ ...done, guesses: [] }), "time");
 });
 
@@ -204,7 +212,7 @@ test("an active question shows the timer, one answer box and depth", () => {
   assert.doesNotMatch(markup, /wrong answers/);
 });
 
-test("a wrong answer ends the question and waits for Descend", () => {
+test("time running out after wrong guesses waits for Descend", () => {
   const markup = render(
     createElement(GameBoard, {
       prompt,
@@ -221,8 +229,9 @@ test("a wrong answer ends the question and waits for Descend", () => {
         { ...done, score: 0, guesses: [guess("Nope", null)] },
       ),
   );
-  assert.match(markup, /Not an answer/);
-  assert.match(markup, /Your answer: Nope/);
+  assert.match(markup, /Time&#x27;s up!/);
+  assert.match(markup, /No answer in time/);
+  assert.doesNotMatch(markup, /Not an answer/);
   assert.match(markup, /\+0 ft/);
   assert.match(markup, /Descend to question 2/);
   assert.match(markup, /<h2 tabindex="-1"/);
@@ -250,7 +259,7 @@ test("the home page asks guests to sign in instead of descending", () => {
   assert.match(markup, /Sign in to dive/);
   assert.match(
     markup,
-    /Three questions\. One answer each, 20 seconds to give it\./,
+    /Three questions, 20 seconds each to find a right answer\./,
   );
   assert.doesNotMatch(markup, /href="\/dive"/);
 });
