@@ -63,3 +63,37 @@ test("no alias matches a different answer in the same prompt", () => {
     }
   }
 });
+
+const answersOf = (question: string) => {
+  const p = prompts.find((q) => q.question === question);
+  assert.ok(p, question);
+  return p.answers.map((a, id) => ({ ...a, id, aliases: a.aliases ?? [] }));
+};
+
+test("a bare surname never wins a Golden Ram (Dec 3–19)", () => {
+  for (const p of newPrompts) {
+    const answers = p.answers.map((a, id) => ({ ...a, id, aliases: a.aliases ?? [] }));
+    for (const a of answers) {
+      const words = a.text.replace(/ (II|III|Jr\.?)$/, "").split(" ");
+      if (words.length < 2) continue;
+      const hit = matchAnswer(words[words.length - 1], answers);
+      assert.ok(!hit?.golden, `${p.question}: "${words[words.length - 1]}" matched Golden Ram "${hit?.text}"`);
+    }
+  }
+});
+
+test("common answers from the fact-check are accepted", () => {
+  const probes: [question: string, guess: string, expected: string][] = [
+    ["Name a current NBA player who played for UNC", "Henri Veesaar", "Henri Veesaar"],
+    ["Name a place on or near UNC's campus to see a show, concert or exhibit", "Cat's Cradle", "Cat's Cradle"],
+    ["Name a famous musician from North Carolina", "Clay Aiken", "Clay Aiken"],
+    ["Name an official UNC website, app or system students use", "Canvas", "Canvas"],
+    ["Name a restaurant or food spot in Chapel Hill or Carrboro, past or present (chains count)", "Chipotle", "Chipotle"],
+    ["Name a former Tar Heel who won an NBA championship as a player", "Brendan Haywood", "Brendan Haywood"],
+    ["Name a break or event on UNC's academic calendar", "Thanksgiving", "Thanksgiving Break"],
+    ["Name a mountain or mountain range in North Carolina", "Blue Ridge", "Blue Ridge Mountains"],
+  ];
+  for (const [question, guess, expected] of probes) {
+    assert.equal(matchAnswer(guess, answersOf(question))?.text, expected, `${question}: "${guess}"`);
+  }
+});
