@@ -694,7 +694,8 @@ export const prompts: SeedPrompt[] = [
       ["Subway", 25],
       ["Rams Market", 35],
       ["Bandido's", 35],
-      ["Cafe 1789", 40],
+      ["Cafe 1789", 40, ["Port City Java"]],
+      ["Joe Van Gogh", 60], // Roper Hall
       ["Italian Pizzeria III", 40, ["Italian Pizzeria", "IP3"]],
       ["Mediterranean Deli", 40, ["Med Deli"]],
       ["La Farm Bakery", 45, ["La Farm"]],
@@ -1023,6 +1024,9 @@ export const prompts: SeedPrompt[] = [
       ["Showmars", 60],
       ["Salsarita's", 60, ["Salsarita's Fresh Mexican Grill"]],
       ["Tupelo Honey", 65, ["Tupelo Honey Cafe"]],
+      ["Carolina Ale House", 40], // Raleigh, 1999
+      ["Brixx Wood Fired Pizza", 50, ["Brixx"]], // Charlotte, 1998
+      ["Firebirds Wood Fired Grill", 55, ["Firebirds"]], // Charlotte, 2000
       ["Lone Star Steakhouse", 75, ["Lone Star", "Lone Star Steakhouse & Saloon"]],
       ["S&W Cafeteria", 80, ["S&W"]],
     ], ["Wiener King", 95]),
@@ -1163,6 +1167,9 @@ export const prompts: SeedPrompt[] = [
       ["Alumni Building", 60, ["Alumni Hall"]],
       // The first Memorial Hall opened in 1885; the current hall on the site dates to 1931.
       ["Memorial Hall", 70],
+      ["Davie Poplar", 30, ["Davie Poplar Tree"]],
+      ["Caldwell Monument", 65, ["Joseph Caldwell Monument"]], // dedicated 1858
+      ["Old Chapel Hill Cemetery", 65], // 1798
     ], ["Love House and Hutchins Forum", 95, ["Love House", "Hutchins Forum"]]),
   },
   {
@@ -1295,7 +1302,7 @@ export const prompts: SeedPrompt[] = [
       ["Bynum Hall", 50],
       ["Steele Building", 55],
       ["Alumni Building", 55, ["Alumni Hall"]],
-      ["Carr Building", 65],
+      ["Henry Owl Building", 65, ["Carr Building", "Owl Building", "Owl"]], // renamed from Carr Building, 2021
       ["Smith Building", 70],
       ["Phillips Annex", 80],
       ["Gore Cogeneration Building", 85, ["Gore Building"]],
@@ -1387,8 +1394,9 @@ export const prompts: SeedPrompt[] = [
     category: "history",
     question: "Name a U.S. senator from North Carolina since 1945",
     daily: ["2026-12-16", 1],
-    // Senator-elect Roy Cooper takes office in January 2027, after this prompt runs.
+    // Roy Cooper won the seat on Nov 3, 2026 and takes office in January 2027; accepted as the likeliest guess.
     answers: people([
+      ["Roy Cooper", 10],
       ["Thom Tillis", 5], ["Ted Budd", 15], ["Jesse Helms", 15], ["Richard Burr", 20], ["Elizabeth Dole", 25],
       ["John Edwards", 25], ["Kay Hagan", 30], ["Sam Ervin", 40, ["Sam Ervin Jr."]], ["Terry Sanford", 50],
       ["Frank Porter Graham", 55, ["Frank Graham"]], ["Lauch Faircloth", 70], ["Kerr Scott", 70, ["W. Kerr Scott"]],
@@ -1554,7 +1562,7 @@ export const prompts: SeedPrompt[] = [
       ["Northeast Cape Fear", 70], ["Little", 70], ["Mitchell", 75], ["Ararat", 75], ["Lockwood Folly", 75],
       ["South Yadkin", 75], ["Little Yadkin", 80], ["Little Dan", 80], ["Smith", 80], ["Elk", 80], ["Green", 80],
       ["Broad", 80], ["First Broad", 85], ["Second Broad", 85], ["Mills", 85], ["Davidson", 85], ["Cane", 85],
-      ["North Toe", 85], ["South Toe", 85], ["Johns", 85], ["Fisher", 85], ["Little Fisher", 85],
+      ["Toe", 80], ["North Toe", 85], ["South Toe", 85], ["Johns", 85], ["Fisher", 85], ["Little Fisher", 85],
       ["Flat", 85], ["Hyco", 85], ["Ivy", 85], ["Cullasaja", 85], ["Cheoah", 85], ["Nottely", 85],
       ["Valley", 85], ["Tellico", 85], ["Nolichucky", 85], ["Whitewater", 85], ["Blackwater", 85],
       ["Brunswick", 85], ["Calabash", 85], ["Coleman", 85], ["Elizabeth", 85], ["Lynches", 85], ["New Hope", 85],
@@ -1563,7 +1571,11 @@ export const prompts: SeedPrompt[] = [
       ["Lower Little", 90], ["Middle Little", 90], ["Little Hungry", 90], ["Little Uwharrie", 90],
       ["Long Shoal", 90], ["East Fork Deep", 90], ["West Fork Deep", 90], ["North Fork New", 90],
       ["South Fork New", 90], ["South Fork Catawba", 90],
-    ], ["Hungry", 95]),
+    ], ["Hungry", 95]).concat(
+      // Rivers whose names don't end in "River".
+      { text: "Henry Fork", aliases: ["Henry Fork River"], rarity: 85 },
+      { text: "Jacob Fork", aliases: ["Jacob Fork River", "Jacobs Fork"], rarity: 85 },
+    ),
   },
   {
     category: "campus",

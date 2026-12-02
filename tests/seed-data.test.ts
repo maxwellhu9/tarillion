@@ -48,6 +48,12 @@ test("no category appears twice on one day", () => {
   }
 });
 
+test("Toe River is its own answer, not a typo of Tar River", () => {
+  const rivers = prompts.find((p) => p.question === "Name a river in North Carolina")!;
+  const answers = rivers.answers.map((a, id) => ({ ...a, id, aliases: a.aliases ?? [] }));
+  assert.equal(matchAnswer("Toe River", answers)?.text, "Toe River");
+});
+
 test("no alias matches a different answer in the same prompt", () => {
   for (const p of prompts) {
     const answers = p.answers.map((a, id) => ({ ...a, id, aliases: a.aliases ?? [] }));
