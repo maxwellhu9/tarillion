@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { BUCKET, LANTERN, RAM, drawSprite, paintScene } from "./art";
 import { cn } from "@/utils/cn";
 import {
@@ -49,17 +49,19 @@ export function DiveScene({
   const riderRef = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
 
-  useEffect(() => {
+  // Measure before the first paint: a ResizeObserver alone reports only after
+  // the browser has painted, which flashed a blank frame on every Descend.
+  useLayoutEffect(() => {
     const box = boxRef.current!;
-    const observer = new ResizeObserver(() =>
-      setSize({ w: box.clientWidth, h: box.clientHeight }),
-    );
+    const measure = () => setSize({ w: box.clientWidth, h: box.clientHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
     observer.observe(box);
     return () => observer.disconnect();
   }, []);
 
   const ready = size.w > 0;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!riderRef.current) return;
     const ctx = riderRef.current.getContext("2d")!;
     ctx.clearRect(0, 0, RIDER_W, RIDER_H);
