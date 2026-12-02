@@ -220,60 +220,38 @@ test("Unlimited resumes an active round and creates a fresh round after completi
   assert.deepEqual(replay.guesses, []);
 });
 
-test(
-  "correct guesses, aliases, duplicates, and Golden Ram complete a round",
-  { timeout: 15000 },
-  async () => {
-    const play = await player.startPlay({ promptId: 1, mode: "daily" });
-    await assert.rejects(player.revealAnswers({ promptId: 1 }), {
-      code: "FORBIDDEN",
-    });
-    const correct = await player.submitGuess({
-      playId: play.id,
-      text: "Carmichael Hall",
-    });
-    assert.equal(correct.result, "correct");
-    assert.equal(correct.guess?.matchedAnswer, "Carmichael");
-    assert.equal(correct.play.score, 40);
-    assert.equal(correct.play.strikes, 0);
-    assert.equal(correct.play.guesses.length, 1);
-    const duplicate = await player.submitGuess({
-      playId: play.id,
-      text: "carmichae",
-    });
-    assert.equal(duplicate.result, "duplicate");
-    assert.equal(duplicate.guess, null);
-    assert.equal(duplicate.play.score, 40);
-    assert.equal(duplicate.play.guesses.length, 1);
-    const golden = await player.submitGuess({
-      playId: play.id,
-      text: "Old East",
-    });
-    assert.equal(golden.guess?.points, 345);
-    assert.equal(golden.play.score, 385);
-    assert.equal(golden.play.foundGolden, true);
-    assert.equal(golden.play.status, "finished");
-    assert.ok(golden.play.finishedAt instanceof Date);
-    const answers = await player.revealAnswers({ promptId: 1 });
-    assert.deepEqual(
-      answers.map((answer) => answer.text),
-      ["Old East", "Carmichael"],
-    );
-    assert.ok(
-      answers.every((answer) => answer.foundByMe && answer.foundRate === 1),
-    );
-    const rows = await memory.select().from(answersTable);
-    assert.ok(
-      rows
-        .filter((answer) => answer.promptId === 1)
-        .every((answer) => answer.timesFound === 1),
-    );
-    await assert.rejects(
-      player.submitGuess({ playId: play.id, text: "Another" }),
-      { code: "BAD_REQUEST" },
-    );
-  },
-);
+test("a correct first answer scores and finishes the question", async () => {
+  const play = await player.startPlay({ promptId: 1, mode: "daily" });
+  const result = await player.submitGuess({ playId: play.id, text: "Old East" });
+  assert.equal(result.result, "correct");
+  assert.equal(result.play.status, "finished");
+  assert.equal(result.play.score, 95 + 250);
+  assert.equal(result.play.foundGolden, true);
+});
+
+test("an alias counts, and revealing answers works after the question", async () => {
+  const play = await player.startPlay({ promptId: 1, mode: "daily" });
+  await assert.rejects(player.revealAnswers({ promptId: 1 }), { code: "FORBIDDEN" });
+  const result = await player.submitGuess({ playId: play.id, text: "Carmichael Hall" });
+  assert.equal(result.guess?.matchedAnswer, "Carmichael");
+  assert.equal(result.play.score, 40);
+  const answers = await player.revealAnswers({ promptId: 1 });
+  assert.deepEqual(answers.map((a) => a.foundByMe), [false, true]);
+});
+
+test("a wrong first answer scores 0 and finishes the question", async () => {
+  const play = await player.startPlay({ promptId: 1, mode: "daily" });
+  const result = await player.submitGuess({ playId: play.id, text: "Nope Hall" });
+  assert.equal(result.result, "wrong");
+  assert.equal(result.play.status, "finished");
+  assert.equal(result.play.score, 0);
+});
+
+test("a second answer is rejected", async () => {
+  const play = await player.startPlay({ promptId: 1, mode: "daily" });
+  await player.submitGuess({ playId: play.id, text: "Carmichael" });
+  await assert.rejects(player.submitGuess({ playId: play.id, text: "Old East" }), /This round is over/);
+});
 
 test("guess scoring uses the transaction connection", async (t) => {
   const play = await player.startPlay({ promptId: 1, mode: "daily" });
@@ -289,36 +267,12 @@ test("guess scoring uses the transaction connection", async (t) => {
   assert.equal(result.play.score, 40);
 });
 
-test("three distinct wrong guesses finish a round; repeats do not add strikes", async () => {
-  const play = await player.startPlay({ promptId: 1, mode: "daily" });
-  const wrong = await player.submitGuess({ playId: play.id, text: "wrong" });
-  assert.equal(wrong.result, "wrong");
-  assert.equal(wrong.play.strikes, 1);
-  const duplicate = await player.submitGuess({
-    playId: play.id,
-    text: "WRONG!",
-  });
-  assert.equal(duplicate.result, "duplicate");
-  assert.equal(duplicate.play.strikes, 1);
-  await player.submitGuess({ playId: play.id, text: "nope" });
-  const final = await player.submitGuess({ playId: play.id, text: "missing" });
-  assert.equal(final.play.status, "finished");
-  assert.equal(final.play.strikes, final.play.maxStrikes);
-  assert.equal(final.play.score, 0);
-  assert.ok(
-    (await player.revealAnswers({ promptId: 1 })).every(
-      (answer) => !answer.foundByMe,
-    ),
-  );
-});
-
 test(
   "daily rounds keep independent scores and strikes",
   { timeout: 15000 },
   async () => {
     const first = await player.startPlay({ promptId: 1, mode: "daily" });
     await player.submitGuess({ playId: first.id, text: "Carmichael" });
-    await player.submitGuess({ playId: first.id, text: "wrong" });
     const second = await player.startPlay({ promptId: 5, mode: "daily" });
     await player.submitGuess({ playId: second.id, text: "Old East" });
     const third = await player.startPlay({ promptId: 6, mode: "daily" });
@@ -333,7 +287,7 @@ test(
     );
     assert.deepEqual(
       plays.map((play) => play?.strikes),
-      [1, 0, 0],
+      [0, 0, 0],
     );
   },
 );

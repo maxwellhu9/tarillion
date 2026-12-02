@@ -6,7 +6,7 @@
 import { TRPCError } from "@trpc/server";
 import { db } from "@/server/db";
 import { Play, Prompt } from "@/server/models/responses";
-import { MAX_STRIKES, ROUND_SECONDS } from "./scoring";
+import { MAX_GUESSES, ROUND_SECONDS } from "./scoring";
 
 export const promptFields = {
   with: {
@@ -59,7 +59,7 @@ export async function loadPlay(playId: number, profileId: string) {
   return Play.parse({
     ...row,
     prompt: toPrompt(row.prompt),
-    maxStrikes: MAX_STRIKES,
+    maxStrikes: MAX_GUESSES,
     secondsLeft:
       row.status === "finished"
         ? 0

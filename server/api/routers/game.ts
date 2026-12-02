@@ -19,9 +19,7 @@ import { loadPlay, loadPrompt } from "../loaders";
 import {
   GOLDEN_RAM_BONUS,
   GRACE_SECONDS,
-  MAX_STRIKES,
   matchAnswer,
-  normalize,
   rarity,
   ROUND_SECONDS,
   todayInChapelHill,
@@ -143,17 +141,8 @@ const submitGuess = protectedProcedure
         .select()
         .from(answersTable)
         .where(eq(answersTable.promptId, play.promptId));
-      const previous = await tx
-        .select()
-        .from(guessesTable)
-        .where(eq(guessesTable.playId, play.id));
 
       const match = matchAnswer(input.text, answers);
-      const isRepeat = match
-        ? previous.some((g) => g.answerId === match.id)
-        : previous.some((g) => g.answerId === null && normalize(g.rawText) === normalize(input.text));
-      if (isRepeat) return { result: "duplicate" as const, guessId: null };
-
       let points = 0;
       let strikes = play.strikes;
       if (match) {
@@ -172,15 +161,15 @@ const submitGuess = protectedProcedure
         .values({ playId: play.id, answerId: match?.id ?? null, rawText: input.text, points })
         .returning({ id: guessesTable.id });
 
-      const foundCount = previous.filter((g) => g.answerId !== null).length + (match ? 1 : 0);
-      const finished = strikes >= MAX_STRIKES || foundCount === answers.length;
       await tx
         .update(playsTable)
         .set({
           score: play.score + points,
           strikes,
           foundGolden: play.foundGolden || (match?.isGolden ?? false),
-          ...(finished && { status: "finished" as const, finishedAt: new Date() }),
+          // One answer per question: any guess finishes the play.
+          status: "finished" as const,
+          finishedAt: new Date(),
         })
         .where(eq(playsTable.id, play.id));
 

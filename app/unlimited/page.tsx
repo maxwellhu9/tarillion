@@ -23,7 +23,7 @@ export default function UnlimitedPage() {
         <h1 className="font-display text-4xl font-semibold">Unlimited</h1>
         <p className="text-muted-foreground mt-2">
           Keep exploring Carolina. Choose a category and find a random prompt,
-          with a fresh score and three strikes each round.
+          with a fresh score and one answer per round.
         </p>
       </div>
       <CategoryPicker value={categorySlug} onChange={setCategorySlug} />

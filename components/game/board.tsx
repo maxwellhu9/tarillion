@@ -12,7 +12,7 @@ import { Hearts } from "@/components/dive/hearts";
 import { useSecondsLeft } from "@/components/dive/use-seconds-left";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MAX_STRIKES, ROUND_SECONDS } from "@/server/api/scoring";
+import { MAX_GUESSES, ROUND_SECONDS } from "@/server/api/scoring";
 import { cn } from "@/utils/cn";
 import { api, type RouterOutputs } from "@/utils/trpc/api";
 import { QueryError } from "./query-error";
@@ -247,8 +247,7 @@ export function GameBoard({
           {questionLabel}
         </h2>
         <p className="mt-1 mb-3 text-sm">
-          You&apos;ll have {ROUND_SECONDS} seconds and {MAX_STRIKES} wrong
-          answers. Rarer answers drop you deeper.
+          You&apos;ll have {ROUND_SECONDS} seconds and {MAX_GUESSES} answer. Rarer answers drop you deeper.
         </p>
         <Button
           size="lg"
@@ -367,7 +366,7 @@ export function GameBoard({
             <Chip>
               <Hearts
                 used={play?.strikes ?? 0}
-                max={play?.maxStrikes ?? MAX_STRIKES}
+                max={play?.maxStrikes ?? MAX_GUESSES}
               />
             </Chip>
           </>

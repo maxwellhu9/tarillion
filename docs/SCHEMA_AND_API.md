@@ -144,7 +144,7 @@ Unique index on (daily_date, daily_position). Each day has three daily prompts.
 | mode | play_mode | not null |
 | status | play_status | default in_progress |
 | score | integer | default 0 |
-| strikes | integer | default 0; round ends at 3 |
+| strikes | integer | default 0; 1 after a wrong answer; kept for compatibility |
 | found_golden | boolean | default false |
 | started_at | timestamp | default now() |
 | finished_at | timestamp | nullable |
@@ -216,9 +216,9 @@ type Paginated<T> = { items: T[]; nextCursor: number | null };
 - Guesses are compared to each answer's text and aliases, ignoring case and punctuation and allowing small typos (1 for words of 5+ letters, 2 for 9+).
 - Correct: points = rarity = 100 x (1 - times_found / finished plays), between 5 and 100. Uses base_rarity until the prompt has 20 finished plays.
 - Golden Ram: 250 bonus points on top of rarity. One hidden answer per prompt, chosen in advance as a niche, rare answer with a base_rarity of at least 90. It does not change as players find it.
-- Repeat of an answer already found: no points, no strike.
-- Each round has 20 seconds from when it starts. Guesses more than 2 seconds late end the round with result `timeout`: no points, no strike.
-- Wrong: one strike. Three strikes finishes the play. Each prompt has its own strikes.
+- One answer per question: the first guess, correct or wrong, finishes the play. A second guess is rejected with "This round is over."
+- Each round has 20 seconds from when it starts. Guesses more than 2 seconds late end the round with result `timeout`: no points.
+- Wrong: 0 points, and the play finishes. There are no strikes (`maxStrikes` is always 1).
 - Daily score: the sum of the scores of that day's three daily plays. Prompts not played count as 0.
 - Daily streak: a day counts once all three daily prompts are finished.
 
@@ -277,7 +277,7 @@ Example, submitGuess:
 {
   "result": "correct",
   "guess": { "id": 5521, "rawText": "carmichael", "matchedAnswer": "Carmichael", "points": 87, "isGolden": false, "guessedAt": "2026-12-01T15:04:11.000Z" },
-  "play": { "id": 918, "status": "in_progress", "score": 143, "strikes": 1, "maxStrikes": 3, "foundGolden": false, "guesses": [] }
+  "play": { "id": 918, "status": "in_progress", "score": 143, "strikes": 0, "maxStrikes": 1, "foundGolden": false, "guesses": [] }
 }
 ```
 
