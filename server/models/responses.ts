@@ -88,6 +88,8 @@ export const Stats = z.object({
   currentDailyStreak: z.number(),
   longestDailyStreak: z.number(),
   bestScore: z.number(),
+  /** Deepest day: the most feet from one day's daily plays. */
+  bestDepth: z.number(),
   averageScore: z.number(),
   answersFound: z.number(),
   goldenRamsFound: z.number(),

@@ -11,8 +11,6 @@
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible, Pixelify_Sans } from "next/font/google";
 import { ThemeProvider } from "@/components/theme/theme-provider";
-import Header from "@/components/header";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { TRPCReactProvider } from "@/utils/trpc/provider";
 import "@/styles/globals.css";
 
@@ -49,15 +47,7 @@ export default function RootLayout({
           forcedTheme="light"
           disableTransitionOnChange
         >
-          <TRPCReactProvider>
-            {/* The header is then shown above all pages. */}
-            <div className="flex h-screen flex-col">
-              <Header />
-              <ScrollArea className="flex flex-1 flex-col px-4">
-                {children}
-              </ScrollArea>
-            </div>
-          </TRPCReactProvider>
+          <TRPCReactProvider>{children}</TRPCReactProvider>
         </ThemeProvider>
       </body>
     </html>

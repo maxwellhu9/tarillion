@@ -3,7 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { BUCKET, LANTERN, RAM, drawSprite, paintScene } from "./art";
 import { cn } from "@/utils/cn";
-import { SCENE_HEIGHT, SCENE_WIDTH, bucketY } from "@/utils/dive";
+import {
+  SCENE_HEIGHT,
+  SCENE_WIDTH,
+  SHAFT_X,
+  bucketY,
+  sceneScale,
+} from "@/utils/dive";
 
 /** The painted scene as a data URL, made once per page load. */
 let sceneUrl: string | null = null;
@@ -62,17 +68,19 @@ export function DiveScene({
     if (lantern) drawSprite(ctx, LANTERN, 13, 10);
   }, [lantern, ready]);
 
-  // Scene pixels to screen pixels; the rider is drawn a bit larger than the scene.
-  const scale = size.w / SCENE_WIDTH;
+  // Scene pixels to screen pixels in whole steps; the rider is drawn a bit larger.
+  const scale = sceneScale(size.w);
   const riderScale = (scale * 4) / 3;
   const bucket = bucketY(feet) * scale;
-  // Keep the bucket at 45% of the height, but never show past the scene's ends.
+  // Keep the bucket at 40% of the height, but never show past the scene's ends.
   const offset = Math.min(
     0,
-    Math.max(size.h - SCENE_HEIGHT * scale, 0.45 * size.h - bucket),
+    Math.max(size.h - SCENE_HEIGHT * scale, 0.4 * size.h - bucket),
   );
   const riderTop = offset + bucket;
+  // The shaft sits at the horizontal centre; narrow screens see the middle strip.
   const centerX = size.w / 2;
+  const sceneLeft = centerX - SHAFT_X * scale;
   const glowRadius = (70 + light * 120) * (scale / 3);
   const ease = "motion-safe:duration-700 ease-out";
 
@@ -93,8 +101,8 @@ export function DiveScene({
             )}
             style={{
               backgroundImage: `url(${getSceneUrl()})`,
-              backgroundSize: "100% auto",
-              backgroundPosition: `0 ${offset}px`,
+              backgroundSize: `${SCENE_WIDTH * scale}px auto`,
+              backgroundPosition: `${sceneLeft}px ${offset}px`,
             }}
           />
           <div

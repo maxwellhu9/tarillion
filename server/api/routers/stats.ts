@@ -40,7 +40,7 @@ export function computeStreaks(completedDays: string[], today: string) {
 }
 
 async function computeStats(profileId: string) {
-  const [[totals], [found], completed] = await Promise.all([
+  const [[totals], [found], completed, days] = await Promise.all([
     db
       .select({
         gamesPlayed: count(),
@@ -73,6 +73,20 @@ async function computeStats(profileId: string) {
       )
       .groupBy(promptsTable.dailyDate)
       .having(sql`count(*) >= ${DAILY_PROMPTS_PER_DAY}`),
+    // Depth per day: the sum of that day's finished daily plays.
+    db
+      .select({ depth: sql<number>`sum(${playsTable.score})`.mapWith(Number) })
+      .from(playsTable)
+      .innerJoin(promptsTable, eq(playsTable.promptId, promptsTable.id))
+      .where(
+        and(
+          eq(playsTable.profileId, profileId),
+          eq(playsTable.mode, "daily"),
+          eq(playsTable.status, "finished"),
+          isNotNull(promptsTable.dailyDate),
+        ),
+      )
+      .groupBy(promptsTable.dailyDate),
   ]);
 
   const streaks = computeStreaks(
@@ -86,6 +100,7 @@ async function computeStats(profileId: string) {
     currentDailyStreak: streaks.current,
     longestDailyStreak: streaks.longest,
     bestScore: totals.bestScore,
+    bestDepth: Math.max(0, ...days.map((d) => d.depth)),
     averageScore: Math.round(totals.averageScore * 10) / 10,
     answersFound: found.answersFound,
     goldenRamsFound: totals.goldenRamsFound,

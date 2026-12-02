@@ -3,7 +3,7 @@
  * tested on its own.
  */
 
-export const MAX_STRIKES = 3;
+export const MAX_GUESSES = 1;
 /** Time allowed per round, plus slack for network delay on the last guess. */
 export const ROUND_SECONDS = 20;
 export const GRACE_SECONDS = 2;
