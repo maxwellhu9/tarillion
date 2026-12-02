@@ -63,14 +63,37 @@ export function DiveResults({
       <Button asChild size="lg" className="mt-3 w-full">
         <Link href="/">Home</Link>
       </Button>
-      {plays.map((play, i) => (
-        <section key={play.id} className="mt-5 space-y-3">
-          <h3 className="font-display text-lg font-semibold">
-            Question {i + 1}: {play.prompt.question}
-          </h3>
-          <AnswerReveal play={play} />
-        </section>
-      ))}
+      {plays.map((play, i) => {
+        const found = play.guesses.find((g) => g.matchedAnswer !== null);
+        return (
+          <details
+            key={play.id}
+            className="group border-ink mt-3 rounded-xl border-2 bg-white"
+          >
+            <summary className="flex cursor-pointer list-none items-start gap-2 p-3 [&::-webkit-details-marker]:hidden">
+              <span
+                aria-hidden
+                className="font-display mt-0.5 transition-transform group-open:rotate-90"
+              >
+                ▸
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="font-display block font-semibold">
+                  Question {i + 1}: {play.prompt.question}
+                </span>
+                <span className="text-muted-foreground block text-sm">
+                  {found
+                    ? `Your answer: ${found.matchedAnswer} · +${play.score} ft`
+                    : "No answer · +0 ft"}
+                </span>
+              </span>
+            </summary>
+            <div className="px-3 pb-3">
+              <AnswerReveal play={play} />
+            </div>
+          </details>
+        );
+      })}
     </DiveFrame>
   );
 }

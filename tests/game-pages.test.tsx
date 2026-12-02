@@ -315,6 +315,10 @@ test("the dive shows the results when all three are finished", () => {
   assert.match(markup, /750 ft/);
   assert.match(markup, /Question text 3/);
   assert.match(markup, /href="\/"/);
+  // Each question is a collapsed <details> with a one-line summary.
+  assert.equal(markup.match(/<details/g)?.length, 3);
+  assert.doesNotMatch(markup, /<details[^>]* open/);
+  assert.match(markup, /\+300 ft/);
 });
 
 test("guests on the dive see the surface and sign in", () => {
