@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { categories, prompts } from "@/server/db/seed-data";
 import { matchAnswer } from "@/server/api/scoring";
 
-const NEW_DATES = Array.from({ length: 14 }, (_, i) => `2026-12-${String(6 + i).padStart(2, "0")}`);
+const NEW_DATES = Array.from({ length: 17 }, (_, i) => `2026-12-${String(3 + i).padStart(2, "0")}`);
 const newPrompts = prompts.filter((p) => p.daily && NEW_DATES.includes(p.daily[0]));
 
 test("every prompt has exactly one Golden Ram with base rarity 90+", () => {
@@ -14,7 +14,6 @@ test("every prompt has exactly one Golden Ram with base rarity 90+", () => {
   }
 });
 
-// Some older daily prompts (e.g. 2026-12-03's bordering counties) predate this rule.
 test("daily prompts have at least 12 answers", () => {
   for (const p of newPrompts) assert.ok(p.answers.length >= 12, `${p.question}: ${p.answers.length}`);
 });
@@ -29,7 +28,7 @@ test("no two prompts share a question", () => {
   assert.equal(new Set(questions).size, questions.length);
 });
 
-test("December 6 to 19 each have positions 1, 2 and 3", () => {
+test("December 3 to 19 each have positions 1, 2 and 3", () => {
   for (const date of NEW_DATES) {
     const positions = newPrompts.filter((p) => p.daily![0] === date).map((p) => p.daily![1]).sort();
     assert.deepEqual(positions, [1, 2, 3], date);

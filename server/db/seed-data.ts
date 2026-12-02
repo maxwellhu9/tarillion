@@ -16,7 +16,7 @@
  * - Schools and colleges: unc.edu/academics
  * - Bus routes: Wikipedia "Chapel Hill Transit"
  *
- * Sources for December 6–19 (checked Dec 2, 2026):
+ * Sources for the old December 6–19 prompts, now Unlimited-only (checked Dec 2, 2026):
  * - ACC tournament titles, ACC Player of the Year: Wikipedia "ACC men's basketball tournament",
  *   "Atlantic Coast Conference Men's Basketball Player of the Year"
  * - National awards, Final Four MOP: Wikipedia "List of North Carolina Tar Heels basketball honorees"
@@ -47,6 +47,25 @@
  * - Streets meeting Franklin Street: OpenStreetMap (Overpass query, Dec 2026)
  * - National Register listings: Wikipedia "National Register of Historic Places listings in Orange County"
  * - Orange County communities: Wikipedia "Orange County, North Carolina" (Communities)
+ *
+ * December 3–19 were rewritten on Dec 2, 2026 with easier, modern prompts; the old Dec 3–19
+ * prompts stay below as Unlimited-only. Sources for the new ones (checked Dec 2, 2026):
+ * - Current NBA players: basketball-reference.com college index for UNC (active through 2026-27);
+ *   Cole Anthony left out (signed with Melbourne United for 2026-27, per nbl.com.au)
+ * - 2025-26, 2021-22, 2016-17, 2008-09, 2004-05 rosters: each season's Wikipedia team article
+ * - Head coaches: unc.edu / goheels.com (Michael Malone hired Apr 7, 2026); Wikipedia sport articles
+ * - NFL players: Wikipedia "List of North Carolina Tar Heels in the NFL draft" (+ undrafted Jeff Saturday)
+ * - Women's soccer alumnae, NCAA titles: Wikipedia "North Carolina Tar Heels women's soccer", "North Carolina Tar Heels"
+ * - Hall of Famers: goheels.com / alumni.unc.edu induction stories (through 2024)
+ * - Pro teams: Wikipedia "Sports in North Carolina" (Mudcats became the Wilson Warbirds after 2025)
+ * - Famous alumni: Wikipedia "List of University of North Carolina at Chapel Hill alumni"
+ * - Chapel Hill food spots: unc.edu "10 Chapel Hill mainstays" (Jul 2025), chapelboro.com, alumni.unc.edu
+ *   (closures are fine: the prompt says "past or present")
+ * - Majors: catalog.unc.edu (same list as the old majors prompt)
+ * - Largest cities: Wikipedia "List of municipalities in North Carolina" (2020 census)
+ * - Interstates: Wikipedia "List of Interstate Highways in North Carolina"
+ * - Lakes, mountains: Wikipedia "List of lakes in North Carolina", "List of mountains in North Carolina"
+ * - Hurricanes: Wikipedia "List of North Carolina hurricanes (2000–present)"
  */
 
 export type SeedAnswer = {
@@ -361,7 +380,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "sports",
     question: "Name a UNC men's basketball player with an honored or retired jersey",
-    daily: ["2026-12-05", 3],
     answers: [
       ...[
         ["Michael Jordan", 5], ["James Worthy", 20], ["Vince Carter", 15], ["Tyler Hansbrough", 20],
@@ -500,11 +518,1070 @@ export const prompts: SeedPrompt[] = [
       { text: "School of Civic Life and Leadership", aliases: ["Civic Life and Leadership", "Civic Life"], rarity: 92, golden: true },
     ],
   },
+  // ---------- December 3–19 (rewritten Dec 2, 2026: easier, modern) ----------
   // ---------- Dec 3 ----------
   {
     category: "sports",
-    question: "Name a year UNC men's basketball made the Final Four",
+    question: "Name a current NBA player who played for UNC",
     daily: ["2026-12-03", 1],
+    answers: people([
+      ["Coby White", 5], ["Harrison Barnes", 10], ["Cam Johnson", 15, ["Cameron Johnson"]],
+      ["Caleb Love", 25], ["Day'Ron Sharpe", 30, ["Dayron Sharpe"]], ["Drake Powell", 35],
+      ["Caleb Wilson", 20], ["Walker Kessler", 45], ["Harrison Ingram", 55], ["Leaky Black", 60],
+      ["Tony Bradley", 65], ["Pete Nance", 85],
+    ], ["Tyler Nickel", 95]),
+  },
+  {
+    category: "campus",
+    question: "Name a famous landmark on UNC's campus",
+    daily: ["2026-12-03", 2],
+    answers: plain([
+      ["Old Well", 5],
+      ["Morehead-Patterson Bell Tower", 10, ["Bell Tower", "Morehead Patterson Bell Tower"]],
+      ["The Pit", 10, ["Pit"]],
+      ["Dean Smith Center", 15, ["Dean Dome", "Smith Center"]],
+      ["Kenan Stadium", 15, ["Kenan"]],
+      ["Wilson Library", 20, ["Wilson"]],
+      ["Davis Library", 20, ["Davis"]],
+      ["Morehead Planetarium", 25, ["Morehead Planetarium and Science Center", "Planetarium"]],
+      ["Frank Porter Graham Student Union", 25, ["Student Union", "Carolina Union", "Union"]],
+      ["Lenoir Dining Hall", 30, ["Lenoir"]],
+      ["South Building", 30],
+      ["Old East", 30],
+      ["Polk Place", 30, ["The Quad", "Quad"]],
+      ["Memorial Hall", 35],
+      ["Davie Poplar", 35],
+      ["Carolina Inn", 40],
+      ["McCorkle Place", 40, ["McCorkle"]],
+      ["Carmichael Arena", 45, ["Carmichael"]],
+      ["Old West", 45],
+      ["Unsung Founders Memorial", 50, ["Unsung Founders"]],
+    ], ["Caldwell Monument", 92, ["Joseph Caldwell Monument"]]),
+  },
+  {
+    category: "chapel-hill",
+    question: "Name a city or town in the Triangle",
+    daily: ["2026-12-03", 3],
+    answers: plain([
+      ["Raleigh", 5], ["Durham", 5], ["Chapel Hill", 5], ["Cary", 10], ["Carrboro", 15], ["Apex", 20],
+      ["Morrisville", 25], ["Wake Forest", 25], ["Hillsborough", 30], ["Garner", 35], ["Holly Springs", 35],
+      ["Fuquay-Varina", 40, ["Fuquay", "Fuquay Varina"]], ["Knightdale", 45], ["Pittsboro", 50], ["Clayton", 50],
+      ["Wendell", 60], ["Zebulon", 65], ["Smithfield", 65], ["Butner", 75], ["Creedmoor", 75],
+    ], ["Rolesville", 92]),
+  },
+  // ---------- Dec 4 ----------
+  {
+    category: "history",
+    question: "Name a player on UNC's 2017 national championship team",
+    daily: ["2026-12-04", 1],
+    answers: people([
+      ["Joel Berry II", 10, ["Joel Berry"]], ["Justin Jackson", 10], ["Theo Pinson", 15], ["Kennedy Meeks", 15],
+      ["Isaiah Hicks", 20], ["Luke Maye", 15], ["Tony Bradley", 35], ["Nate Britt", 40], ["Kenny Williams", 40],
+      ["Seventh Woods", 45], ["Brandon Robinson", 55], ["Stilman White", 75], ["Aaron Rohlman", 80], ["Shea Rush", 80],
+    ], ["Kanler Coker", 95]),
+  },
+  {
+    category: "dining",
+    question: "Name a Chapel Hill or Carrboro restaurant or food spot, past or present",
+    daily: ["2026-12-04", 2],
+    answers: plain([
+      ["Sutton's Drug Store", 10, ["Sutton's", "Suttons"]],
+      ["Top of the Hill", 10, ["TOPO"]],
+      ["Time Out", 15, ["Time-Out"]],
+      ["Sup Dogs", 15],
+      ["Insomnia Cookies", 20, ["Insomnia"]],
+      ["Cosmic Cantina", 25, ["Cosmic"]],
+      ["Mediterranean Deli", 25, ["Med Deli"]],
+      ["Carolina Coffee Shop", 30],
+      ["Merritt's Store and Grill", 30, ["Merritt's", "Merritt's Grill"]],
+      ["Yogurt Pump", 30, ["YoPo"]],
+      ["Al's Burger Shack", 30, ["Al's"]],
+      ["I Love NY Pizza", 30],
+      ["Lime and Basil", 35],
+      ["Carolina Brewery", 40],
+      ["Bandido's", 45],
+      ["Mama Dip's", 45, ["Mama Dip's Kitchen"]],
+      ["Linda's Bar and Grill", 45, ["Linda's"]],
+      ["Ye Olde Waffle Shoppe", 45, ["Waffle Shop", "Ye Olde Waffle Shop"]],
+      ["Crook's Corner", 50, ["Crook's"]],
+      ["Elmo's Diner", 55, ["Elmo's"]],
+      ["Benny Capitale's", 55],
+      ["Spanky's", 60],
+      ["Kipos Greek Taverna", 60, ["Kipos"]],
+      ["Lantern", 65],
+    ], ["Pepper's Pizza", 92, ["Peppers Pizza"]]),
+  },
+  {
+    category: "academics",
+    question: "Name a STEM major at UNC",
+    daily: ["2026-12-04", 3],
+    answers: plain([
+      ["Biology", 5, ["Bio"]],
+      ["Computer Science", 5, ["CS", "Comp Sci"]],
+      ["Chemistry", 10, ["Chem"]],
+      ["Mathematics", 10, ["Math"]],
+      ["Physics", 15],
+      ["Neuroscience", 15, ["Neuro"]],
+      ["Statistics and Analytics", 20, ["Statistics", "Stats", "STOR"]],
+      ["Data Science", 20],
+      ["Nursing", 25],
+      ["Exercise and Sport Science", 25, ["EXSS"]],
+      ["Environmental Science", 30],
+      ["Biomedical Engineering", 30, ["BME"]],
+      ["Biostatistics", 35],
+      ["Information Science", 40],
+      ["Nutrition", 45],
+      ["Environmental Health Sciences", 55],
+      ["Geological Sciences", 55, ["Geology"]],
+      ["Applied Sciences", 60],
+      ["Earth and Marine Sciences", 65],
+      ["Dental Hygiene", 65],
+      ["Clinical Laboratory Science", 70],
+      ["Radiologic Science", 70],
+      ["Geospatial Data Science", 75],
+    ], ["Neurodiagnostics and Sleep Science", 92]),
+  },
+  // ---------- Dec 5 ----------
+  {
+    category: "chapel-hill",
+    question: "Name a North Carolina beach town or island",
+    daily: ["2026-12-05", 1],
+    answers: plain([
+      ["Outer Banks", 5, ["OBX"]],
+      ["Wrightsville Beach", 5, ["Wrightsville"]],
+      ["Carolina Beach", 15],
+      ["Emerald Isle", 15],
+      ["Nags Head", 20],
+      ["Kill Devil Hills", 25],
+      ["Kitty Hawk", 25],
+      ["Duck", 25],
+      ["Corolla", 30],
+      ["Ocracoke", 30, ["Ocracoke Island"]],
+      ["Hatteras", 30, ["Hatteras Island", "Cape Hatteras"]],
+      ["Topsail Beach", 30, ["Topsail", "Topsail Island"]],
+      ["Atlantic Beach", 30],
+      ["Kure Beach", 35, ["Kure"]],
+      ["Oak Island", 40],
+      ["Ocean Isle Beach", 40, ["Ocean Isle"]],
+      ["Holden Beach", 45],
+      ["Sunset Beach", 45],
+      ["Bald Head Island", 45, ["Bald Head"]],
+      ["Surf City", 50],
+      ["Rodanthe", 55],
+      ["North Topsail Beach", 60, ["North Topsail"]],
+      ["Southern Shores", 70],
+      ["Indian Beach", 80],
+    ], ["Pine Knoll Shores", 92]),
+  },
+  {
+    category: "sports",
+    question: "Name a pro sports team based in North Carolina",
+    daily: ["2026-12-05", 2],
+    answers: plain([
+      ["Carolina Panthers", 5, ["Panthers"]],
+      ["Charlotte Hornets", 5, ["Hornets"]],
+      ["Carolina Hurricanes", 5, ["Hurricanes", "Canes"]],
+      ["Durham Bulls", 10, ["Bulls"]],
+      ["Charlotte FC", 15],
+      ["North Carolina Courage", 20, ["NC Courage", "Courage"]],
+      ["Charlotte Knights", 35],
+      ["North Carolina FC", 40, ["NCFC", "NC FC"]],
+      ["Greensboro Grasshoppers", 45],
+      ["Charlotte Checkers", 45],
+      ["Winston-Salem Dash", 55],
+      ["Asheville Tourists", 55],
+      ["Greensboro Swarm", 55],
+      ["Hickory Crawdads", 65],
+      ["Carolina Ascent FC", 70, ["Carolina Ascent"]],
+      ["Fayetteville Woodpeckers", 70],
+      ["Wilson Warbirds", 80],
+      ["Carolina Chaos", 80],
+      ["High Point Rockers", 80],
+      ["Greensboro Gargoyles", 85],
+    ], ["Kannapolis Cannon Ballers", 95]),
+  },
+  {
+    category: "academics",
+    question: "Name an AP exam",
+    daily: ["2026-12-05", 3],
+    answers: plain(([
+      ["Calculus AB", 5, ["Calc AB"]],
+      ["Calculus BC", 10, ["Calc BC"]],
+      ["Biology", 5, ["Bio"]],
+      ["Chemistry", 10, ["Chem"]],
+      ["US History", 5, ["APUSH", "United States History"]],
+      ["English Language and Composition", 10, ["English Language", "Lang"]],
+      ["English Literature and Composition", 15, ["English Literature", "Lit"]],
+      ["Psychology", 10, ["Psych"]],
+      ["Statistics", 10, ["Stats"]],
+      ["US Government and Politics", 15, ["US Government", "Gov"]],
+      ["World History: Modern", 15, ["World History"]],
+      ["European History", 25, ["Euro"]],
+      ["Human Geography", 20, ["HUG"]],
+      ["Environmental Science", 20, ["APES"]],
+      ["Macroeconomics", 20, ["Macro"]],
+      ["Microeconomics", 25, ["Micro"]],
+      ["Physics 1", 20],
+      ["Physics 2", 40],
+      ["Physics C: Mechanics", 40, ["Physics C Mechanics"]],
+      ["Physics C: Electricity and Magnetism", 50, ["Physics C E&M"]],
+      ["Computer Science A", 25, ["CSA"]],
+      ["Computer Science Principles", 30, ["CSP"]],
+      ["Precalculus", 35, ["Precalc"]],
+      ["Spanish Language and Culture", 25, ["Spanish Language", "Spanish"]],
+      ["Spanish Literature and Culture", 55, ["Spanish Literature"]],
+      ["French Language and Culture", 40, ["French"]],
+      ["Chinese Language and Culture", 55, ["Chinese"]],
+      ["German Language and Culture", 65, ["German"]],
+      ["Japanese Language and Culture", 65, ["Japanese"]],
+      ["Italian Language and Culture", 70, ["Italian"]],
+      ["Latin", 55],
+      ["Comparative Government and Politics", 50, ["Comparative Government", "Comp Gov"]],
+      ["Art History", 50],
+      ["Music Theory", 55],
+      ["Seminar", 55],
+      ["African American Studies", 60],
+      ["Drawing", 65],
+      ["2-D Art and Design", 70],
+      ["3-D Art and Design", 75],
+    ] as Item[]).map(([t, r, a = []]): Item => [t, r, [`AP ${t}`, ...a]]), ["Research", 92, ["AP Research"]]),
+  },
+  // ---------- Dec 6 ----------
+  {
+    category: "history",
+    question: "Name a famous UNC alum who wasn't an athlete",
+    daily: ["2026-12-06", 1],
+    answers: people([
+      ["Andy Griffith", 10], ["Ken Jeong", 15], ["Stuart Scott", 25], ["James K. Polk", 25, ["James Polk"]],
+      ["Roy Cooper", 30], ["Jenny Han", 35], ["Thomas Wolfe", 45], ["Charles Kuralt", 50], ["Rick Dees", 55],
+      ["Lewis Black", 55], ["Billy Crudup", 60], ["Jim Rash", 60], ["Erskine Bowles", 60], ["Woody Durham", 60],
+      ["Chase Rice", 60], ["Mike Easley", 65], ["Louise Fletcher", 70], ["Jack Palance", 70], ["Walker Percy", 70],
+      ["Shelby Foote", 70], ["David Brinkley", 70], ["Peter Gammons", 70], ["Anoop Desai", 70],
+      ["Terry Sanford", 70], ["Armistead Maupin", 75], ["Roger Mudd", 75], ["Hugh McColl", 75],
+      ["Chuck Robbins", 75], ["Charles Frazier", 75], ["Paul Green", 75],
+    ], ["Caleb Bradham", 92]),
+  },
+  {
+    category: "campus",
+    question: "Name an academic building where UNC students take classes",
+    daily: ["2026-12-06", 2],
+    answers: plain([
+      ["Hamilton Hall", 10, ["Hamilton"]],
+      ["Dey Hall", 15, ["Dey"]],
+      ["Phillips Hall", 15, ["Phillips"]],
+      ["Genome Sciences Building", 15, ["GSB", "Genome Sciences"]],
+      ["Sitterson Hall", 20, ["Sitterson"]],
+      ["Gardner Hall", 20, ["Gardner"]],
+      ["Murphey Hall", 20, ["Murphey"]],
+      ["Chapman Hall", 20, ["Chapman"]],
+      ["Carroll Hall", 25, ["Carroll"]],
+      ["Greenlaw Hall", 25, ["Greenlaw"]],
+      ["Fred Brooks Building", 25, ["Brooks", "Brooks Building", "FB"]],
+      ["Kenan Labs", 30, ["Kenan Laboratories"]],
+      ["Caudill Labs", 30, ["Caudill Laboratories", "Caudill"]],
+      ["Peabody Hall", 30, ["Peabody"]],
+      ["Carolina Hall", 30],
+      ["McColl Building", 30, ["Kenan-Flagler", "McColl", "Kenan-Flagler Business School"]],
+      ["Murray Hall", 35, ["Murray"]],
+      ["Venable Hall", 35, ["Venable"]],
+      ["Davie Hall", 35],
+      ["Howell Hall", 40, ["Howell"]],
+      ["Manning Hall", 40, ["Manning"]],
+      ["Bingham Hall", 40, ["Bingham"]],
+      ["FedEx Global Education Center", 40, ["FedEx Global Center", "FedEx Center", "Global Education Center"]],
+      ["Hanes Hall", 45, ["Hanes"]],
+      ["Mitchell Hall", 45, ["Mitchell"]],
+      ["Coker Hall", 50],
+      ["Wilson Hall", 50],
+      ["Rosenau Hall", 50, ["Rosenau"]],
+      ["Fetzer Hall", 50, ["Fetzer"]],
+      ["Hill Hall", 50],
+      ["Swain Hall", 55, ["Swain"]],
+      ["Graham Memorial", 55],
+      ["Tate-Turner-Kuralt Building", 70, ["Tate-Turner-Kuralt", "Tate Turner Kuralt"]],
+    ], ["Carrington Hall", 92, ["Carrington"]]),
+  },
+  {
+    category: "chapel-hill",
+    question: "Name one of North Carolina's 20 largest cities (2020 census)",
+    daily: ["2026-12-06", 3],
+    answers: plain([
+      ["Charlotte", 5], ["Raleigh", 5], ["Durham", 5], ["Greensboro", 10], ["Winston-Salem", 10, ["Winston Salem"]],
+      ["Chapel Hill", 10], ["Fayetteville", 15], ["Cary", 15], ["Wilmington", 15], ["Asheville", 20],
+      ["Greenville", 25], ["High Point", 30], ["Concord", 40], ["Jacksonville", 40], ["Gastonia", 45],
+      ["Apex", 45], ["Burlington", 50], ["Rocky Mount", 55], ["Huntersville", 70],
+    ], ["Kannapolis", 92]),
+  },
+  // ---------- Dec 7 ----------
+  {
+    category: "sports",
+    question: "Name a former UNC football player who played in the NFL",
+    daily: ["2026-12-07", 1],
+    answers: people([
+      ["Lawrence Taylor", 5, ["LT"]], ["Julius Peppers", 5], ["Drake Maye", 5], ["Sam Howell", 10],
+      ["Mitchell Trubisky", 10, ["Mitch Trubisky"]], ["Javonte Williams", 15], ["Josh Downs", 20],
+      ["Omarion Hampton", 20], ["Michael Carter", 25], ["Eric Ebron", 30], ["Dyami Brown", 30],
+      ["Hakeem Nicks", 35], ["Giovani Bernard", 35, ["Gio Bernard"]], ["Ryan Switzer", 40],
+      ["Robert Quinn", 45], ["Jonathan Cooper", 55], ["Quinton Coples", 55], ["Dré Bly", 60, ["Dre Bly"]],
+      ["Alge Crumpler", 60], ["Greg Ellis", 65], ["Zach Brown", 65], ["Sylvester Williams", 70],
+      ["Bruce Carter", 70], ["Marvin Austin", 70], ["Ebenezer Ekuban", 75], ["Kentwan Balmer", 80],
+      ["Ryan Sims", 80], ["Brian Simmons", 80],
+    ], ["Jeff Saturday", 92]),
+  },
+  {
+    category: "dining",
+    question: "Name a grocery store chain with a location in the Triangle",
+    daily: ["2026-12-07", 2],
+    answers: plain([
+      ["Harris Teeter", 5, ["Teeter"]],
+      ["Food Lion", 5],
+      ["Trader Joe's", 10],
+      ["Whole Foods", 15, ["Whole Foods Market"]],
+      ["Publix", 15],
+      ["Walmart", 15],
+      ["Wegmans", 20],
+      ["Target", 20],
+      ["Aldi", 25],
+      ["Lidl", 25],
+      ["Costco", 25],
+      ["Weaver Street Market", 35, ["Weaver Street"]],
+      ["Lowes Foods", 40],
+      ["Sprouts", 40, ["Sprouts Farmers Market"]],
+      ["Sam's Club", 45],
+      ["The Fresh Market", 50, ["Fresh Market"]],
+      ["H Mart", 50, ["HMart"]],
+      ["Patel Brothers", 75],
+    ], ["Li Ming's Global Mart", 92, ["Li Ming's"]]),
+  },
+  {
+    category: "academics",
+    question: "Name a website or app UNC students use (or used) for classes and campus life",
+    daily: ["2026-12-07", 3],
+    answers: plain([
+      ["Canvas", 5],
+      ["ConnectCarolina", 5, ["Connect Carolina"]],
+      ["Gradescope", 20],
+      ["Zoom", 20],
+      ["Outlook", 25, ["Heelmail", "Heel Mail"]],
+      ["Microsoft Teams", 30, ["Teams"]],
+      ["Tar Heel Tracker", 30],
+      ["Handshake", 30],
+      ["Duo", 35, ["Duo Mobile"]],
+      ["Sakai", 40],
+      ["Poll Everywhere", 50],
+      ["OneDrive", 50, ["Microsoft 365", "Office 365"]],
+      ["Piazza", 55],
+      ["Ed Discussion", 60],
+      ["Top Hat", 60],
+      ["iClicker", 65],
+    ], ["Heel Life", 90, ["HeelLife"]]),
+  },
+  // ---------- Dec 8 ----------
+  {
+    category: "history",
+    question: "Name a UNC tradition",
+    daily: ["2026-12-08", 1],
+    answers: plain([
+      ["Rushing Franklin Street", 5, ["Rushing Franklin", "Rush Franklin", "Rush Franklin Street"]],
+      ["Drinking from the Old Well", 10, ["Old Well", "Drink from the Old Well", "Sip from the Old Well"]],
+      ["LDOC", 15, ["Last Day of Classes"]],
+      ["Beating Duke", 20, ["Beat Duke", "Beat Dook"]],
+      ["Halloween on Franklin Street", 25, ["Halloween on Franklin"]],
+      ["Late Night with Roy", 30, ["Live Action with Carolina Basketball", "Midnight Madness"]],
+      ["UNC Dance Marathon", 35, ["Dance Marathon", "Carolina for the Kids"]],
+      ["Holi Moli", 40],
+      ["Homecoming", 40],
+      ["FallFest", 45, ["Fall Fest"]],
+      ["Ringing the Victory Bell", 45, ["Victory Bell"]],
+      ["University Day", 50],
+      ["Senior Bell Tower climb", 50, ["Bell Tower climb", "Climbing the Bell Tower"]],
+      ["Commencement in Kenan Stadium", 50, ["Commencement", "Graduation"]],
+    ], ["Davie Poplar legend", 92, ["Davie Poplar"]]),
+  },
+  {
+    category: "chapel-hill",
+    question: "Name a town in the North Carolina mountains",
+    daily: ["2026-12-08", 2],
+    answers: plain([
+      ["Asheville", 5], ["Boone", 5], ["Blowing Rock", 15], ["Banner Elk", 25], ["Hendersonville", 25],
+      ["Black Mountain", 25], ["Brevard", 30], ["Cherokee", 30], ["Beech Mountain", 30], ["Lake Lure", 30],
+      ["Waynesville", 35], ["Sugar Mountain", 35], ["Maggie Valley", 35], ["Chimney Rock", 35], ["Highlands", 40],
+      ["Bryson City", 40], ["Cashiers", 50], ["Sylva", 50], ["West Jefferson", 55], ["Murphy", 60],
+      ["Weaverville", 60], ["Burnsville", 65], ["Franklin", 65], ["Marshall", 75], ["Seven Devils", 75],
+    ], ["Spruce Pine", 92]),
+  },
+  {
+    category: "campus",
+    question: "Name a place on or near UNC's campus to see a show, concert or exhibit",
+    daily: ["2026-12-08", 3],
+    answers: plain([
+      ["Memorial Hall", 10, ["Carolina Performing Arts"]],
+      ["Ackland Art Museum", 15, ["Ackland"]],
+      ["Morehead Planetarium", 15, ["Morehead Planetarium and Science Center", "Planetarium"]],
+      ["Paul Green Theatre", 30, ["PlayMakers", "PlayMakers Repertory Company", "Center for Dramatic Art"]],
+      ["Forest Theatre", 30],
+      ["Wilson Library", 35, ["Wilson"]],
+      ["Varsity Theatre", 40, ["Varsity"]],
+      ["Historic Playmakers Theatre", 40, ["Playmakers Theatre"]],
+      ["Stone Center", 45, ["Sonja Haynes Stone Center"]],
+      ["Carolina Union Auditorium", 50, ["Union Auditorium"]],
+      ["Hanes Art Center", 50],
+      ["Kenan Theatre", 55],
+      ["Gerrard Hall", 55, ["Gerrard"]],
+      ["Moeser Auditorium", 60, ["Hill Hall"]],
+      ["FedEx Global Education Center", 60, ["FedEx Global Center"]],
+      ["Person Recital Hall", 65, ["Person Hall"]],
+    ], ["Allcott Gallery", 92, ["John and June Allcott Gallery"]]),
+  },
+  // ---------- Dec 9 ----------
+  {
+    category: "sports",
+    question: "Name a player on UNC's 2025–26 men's basketball team",
+    daily: ["2026-12-09", 1],
+    answers: people([
+      ["Seth Trimble", 10], ["Caleb Wilson", 10], ["Henri Veesaar", 20], ["Jarin Stevenson", 25],
+      ["Kyan Evans", 30], ["Derek Dixon", 35], ["Luka Bogavac", 40], ["Jonathan Powell", 45],
+      ["Zayden High", 55], ["Isaiah Denis", 60], ["Ivan Matleković", 60, ["Ivan Matlekovic"]],
+      ["James Brown", 65], ["Jaydon Young", 65], ["Elijah Davis", 85], ["Evan Smith Jr.", 90, ["Evan Smith"]],
+    ], ["John Holbrook", 97]),
+  },
+  {
+    category: "academics",
+    question: "Name a humanities or arts major at UNC",
+    daily: ["2026-12-09", 2],
+    answers: plain([
+      ["English and Comparative Literature", 5, ["English"]],
+      ["History", 5],
+      ["Philosophy", 15],
+      ["Music", 20],
+      ["Art History", 25],
+      ["Studio Art", 25],
+      ["Dramatic Art", 25, ["Drama", "Theater", "Theatre"]],
+      ["Romance Languages", 30, ["Spanish", "French", "Italian", "Portuguese"]],
+      ["Linguistics", 35],
+      ["Religious Studies", 35],
+      ["Classics", 40],
+      ["American Studies", 45],
+      ["Asian Studies", 45],
+      ["Latin American Studies", 55],
+      ["Contemporary European Studies", 65],
+      ["Germanic and Slavic Languages and Literatures", 70, ["German", "Russian"]],
+    ], ["Archaeology", 92]),
+  },
+  {
+    category: "chapel-hill",
+    question: "Name a lake in North Carolina",
+    daily: ["2026-12-09", 3],
+    answers: plain([
+      ["Jordan Lake", 5, ["B. Everett Jordan Lake"]],
+      ["Falls Lake", 10],
+      ["Lake Norman", 10],
+      ["Lake Lure", 20],
+      ["Kerr Lake", 30, ["John H. Kerr Reservoir"]],
+      ["Lake Gaston", 35],
+      ["Lake Wylie", 35],
+      ["High Rock Lake", 40],
+      ["Fontana Lake", 40],
+      ["Lake James", 45],
+      ["Lake Johnson", 45],
+      ["Lake Wheeler", 50],
+      ["Lake Crabtree", 50],
+      ["Lake Mattamuskeet", 55, ["Mattamuskeet"]],
+      ["Lake Waccamaw", 55],
+      ["Lake Hickory", 55],
+      ["Badin Lake", 60],
+      ["White Lake", 60],
+      ["Lake Tillery", 65],
+      ["Belews Lake", 65],
+      ["Harris Lake", 65],
+      ["Lake Toxaway", 65],
+      ["Hyco Lake", 70],
+      ["Mountain Island Lake", 70],
+      ["Lake Phelps", 75],
+      ["Lake Michie", 80],
+    ], ["University Lake", 92]),
+  },
+  // ---------- Dec 10 ----------
+  {
+    category: "history",
+    question: "Name a symbol of UNC",
+    daily: ["2026-12-10", 1],
+    answers: plain([
+      ["Rameses", 5, ["Rameses the Ram", "Ram"]],
+      ["Tar Heel", 5, ["Tar Heels", "Heels"]],
+      ["Carolina Blue", 5],
+      ["Old Well", 10],
+      ["Bell Tower", 15, ["Morehead-Patterson Bell Tower"]],
+      ["Hark the Sound", 25, ["Hark the Sound of Tar Heel Voices", "Alma mater"]],
+      ["Argyle", 30],
+      ["Interlocking NC logo", 35, ["NC logo"]],
+      ["Davie Poplar", 40],
+      ["Tar Heel foot logo", 50, ["Tar Heel footprint", "Foot logo"]],
+      ["Victory Bell", 55],
+      ["I'm a Tar Heel Born", 55],
+      ["Here Comes Carolina", 55],
+    ], ["Lux Libertas", 92, ["Lux, Libertas", "Light and Liberty"]]),
+  },
+  {
+    category: "dining",
+    question: "Name a food North Carolina is known for",
+    daily: ["2026-12-10", 2],
+    answers: plain([
+      ["Barbecue", 5, ["BBQ", "Pulled pork", "Eastern barbecue", "Lexington barbecue", "Eastern-style barbecue", "Lexington-style barbecue"]],
+      ["Sweet tea", 10],
+      ["Hushpuppies", 10, ["Hush puppies", "Hushpuppy"]],
+      ["Krispy Kreme doughnuts", 15, ["Krispy Kreme", "Doughnuts", "Donuts"]],
+      ["Cheerwine", 15],
+      ["Biscuits", 20, ["Biscuit"]],
+      ["Sweet potatoes", 25, ["Sweet potato", "Sweet potato pie"]],
+      ["Fried chicken", 25],
+      ["Pimento cheese", 30],
+      ["Banana pudding", 30],
+      ["Collard greens", 35, ["Collards"]],
+      ["Shrimp and grits", 35],
+      ["Brunswick stew", 40],
+      ["Cornbread", 40],
+      ["Texas Pete", 50, ["Hot sauce"]],
+      ["Boiled peanuts", 55],
+      ["Calabash seafood", 60, ["Calabash", "Calabash-style seafood"]],
+      ["Moravian cookies", 75, ["Moravian cookie", "Moravian spice cookies"]],
+    ], ["Livermush", 92]),
+  },
+  {
+    category: "chapel-hill",
+    question: "Name a museum, garden or science center in the Triangle",
+    daily: ["2026-12-10", 3],
+    answers: plain([
+      ["North Carolina Museum of Natural Sciences", 10, ["NC Museum of Natural Sciences", "Museum of Natural Sciences"]],
+      ["North Carolina Museum of Art", 15, ["NC Museum of Art", "NCMA"]],
+      ["Morehead Planetarium", 15, ["Morehead Planetarium and Science Center", "Planetarium"]],
+      ["Museum of Life and Science", 20],
+      ["Marbles Kids Museum", 25, ["Marbles"]],
+      ["Ackland Art Museum", 25, ["Ackland"]],
+      ["Sarah P. Duke Gardens", 25, ["Duke Gardens"]],
+      ["North Carolina Museum of History", 30, ["NC Museum of History"]],
+      ["Nasher Museum of Art", 35, ["Nasher"]],
+      ["Duke Lemur Center", 35, ["Lemur Center"]],
+      ["North Carolina Botanical Garden", 35, ["NC Botanical Garden", "Botanical Garden"]],
+      ["JC Raulston Arboretum", 60, ["Raulston Arboretum"]],
+      ["Gregg Museum of Art and Design", 70, ["Gregg Museum"]],
+      ["CAM Raleigh", 70, ["Contemporary Art Museum"]],
+      ["Bennett Place", 75],
+      ["Mordecai Historic Park", 80, ["Mordecai House"]],
+      ["Hayti Heritage Center", 80],
+    ], ["Pope House Museum", 95]),
+  },
+  // ---------- Dec 11 ----------
+  {
+    category: "sports",
+    question: "Name a head coach of a UNC varsity team since 2000",
+    daily: ["2026-12-11", 1],
+    answers: people([
+      ["Roy Williams", 5], ["Hubert Davis", 5], ["Mack Brown", 5], ["Bill Belichick", 5],
+      ["Michael Malone", 15], ["Larry Fedora", 20], ["Anson Dorrance", 20], ["Butch Davis", 30],
+      ["Sylvia Hatchell", 30], ["Courtney Banghart", 35], ["Matt Doherty", 40], ["Mike Fox", 40],
+      ["Karen Shelton", 50], ["Erin Matson", 45], ["Scott Forbes", 50], ["Joe Breschi", 55],
+      ["Jenny Levy", 55], ["John Bunting", 55], ["Bill Guthridge", 60], ["Damon Nahas", 60],
+      ["Carlos Somoano", 65], ["Everett Withers", 75], ["Elmar Bolowich", 75], ["John Haus", 80],
+      ["Joe Sagula", 80], ["Brian Kalbas", 80], ["Sam Paul", 85],
+    ], ["Coleman Scott", 93]),
+  },
+  {
+    category: "campus",
+    question: "Name an outdoor spot on UNC's campus",
+    daily: ["2026-12-11", 2],
+    answers: plain([
+      ["The Pit", 5, ["Pit"]],
+      ["Polk Place", 10, ["The Quad", "Quad"]],
+      ["McCorkle Place", 20, ["McCorkle"]],
+      ["Coker Arboretum", 20, ["Coker", "Arboretum"]],
+      ["Hooker Fields", 30, ["Hooker"]],
+      ["Forest Theatre", 35],
+      ["Davie Poplar", 35],
+      ["Ehringhaus Field", 40],
+      ["North Carolina Botanical Garden", 45, ["NC Botanical Garden", "Botanical Garden"]],
+      ["Kessing Outdoor Pool", 55, ["Kessing Pool", "Kessing"]],
+      ["Rams Head Plaza", 60],
+      ["Carolina North Forest", 70],
+      ["Mason Farm Biological Reserve", 80, ["Mason Farm"]],
+    ], ["Battle Park", 92]),
+  },
+  {
+    category: "academics",
+    question: "Name a standardized test",
+    daily: ["2026-12-11", 3],
+    answers: plain([
+      ["SAT", 5], ["ACT", 5], ["AP exams", 15, ["AP", "AP exam"]], ["GRE", 15], ["MCAT", 15], ["LSAT", 15],
+      ["PSAT", 25], ["GMAT", 25], ["TOEFL", 35], ["IB exams", 40, ["IB", "IB exam"]], ["Bar exam", 40, ["Bar"]],
+      ["GED", 40], ["DAT", 45, ["Dental Admission Test"]], ["EOG", 45, ["End of Grade", "End-of-Grade test"]],
+      ["IELTS", 50], ["NCLEX", 50], ["EOC", 55, ["End of Course", "End-of-Course test"]],
+      ["USMLE", 55, ["Step 1"]], ["CLEP", 60], ["PCAT", 65], ["OAT", 70], ["ASVAB", 70], ["CASPer", 75],
+    ], ["Praxis", 92]),
+  },
+  // ---------- Dec 12 ----------
+  {
+    category: "history",
+    question: "Name a former Tar Heel who won an NBA championship as a player",
+    daily: ["2026-12-12", 1],
+    answers: people([
+      ["Michael Jordan", 5, ["MJ"]], ["James Worthy", 15], ["Danny Green", 20], ["Harrison Barnes", 25],
+      ["Rasheed Wallace", 35], ["Rick Fox", 40], ["Kenny Smith", 45], ["Bob McAdoo", 55],
+      ["Billy Cunningham", 60], ["Charlie Scott", 65], ["Mitch Kupchak", 70], ["James Michael McAdoo", 70],
+      ["Tom LaGarde", 85], ["Pete Chilcutt", 85],
+    ], ["Scott Williams", 92]),
+  },
+  {
+    category: "chapel-hill",
+    question: "Name an interstate highway in North Carolina",
+    daily: ["2026-12-12", 2],
+    answers: plain(([
+      [40, 5], [85, 5], [95, 10], [77, 20], [440, 25], [26, 30], [540, 30], [485, 30], [74, 50], [885, 50],
+      [73, 55], [87, 55], [277, 60], [240, 60], [795, 70], [840, 70], [295, 70], [285, 80], [785, 80],
+      [587, 85], [140, 85], [495, 85],
+    ] as [number, number][]).map(([n, r]): Item => [`I-${n}`, r, [String(n), `Interstate ${n}`, `I${n}`]]),
+    ["I-42", 92, ["42", "Interstate 42", "I42"]]),
+  },
+  {
+    category: "dining",
+    question: "Name a food or drink brand that started in North Carolina",
+    daily: ["2026-12-12", 3],
+    answers: plain([
+      ["Krispy Kreme", 5],
+      ["Cheerwine", 5],
+      ["Bojangles", 5, ["Bojangles'"]],
+      ["Cook Out", 5, ["Cookout"]],
+      ["Pepsi", 15, ["Pepsi-Cola"]],
+      ["Texas Pete", 25],
+      ["Mt. Olive Pickles", 30, ["Mt. Olive", "Mount Olive", "Mount Olive Pickles"]],
+      ["Harris Teeter", 30],
+      ["Biscuitville", 35],
+      ["Food Lion", 35],
+      ["Lance", 40, ["Lance Crackers", "Snyder's-Lance"]],
+      ["Hardee's", 45],
+      ["Golden Corral", 50],
+      ["Lowes Foods", 50],
+      ["Char-Grill", 55],
+      ["Smithfield's Chicken 'N Bar-B-Q", 65, ["Smithfield's"]],
+      ["House-Autry", 80],
+      ["Neese's Sausage", 80, ["Neese's"]],
+    ], ["Dewey's Bakery", 92, ["Dewey's"]]),
+  },
+  // ---------- Dec 13 ----------
+  {
+    category: "sports",
+    question: "Name a player on UNC's 2022 national runner-up men's basketball team",
+    daily: ["2026-12-13", 1],
+    answers: people([
+      ["Armando Bacot", 5], ["Caleb Love", 5], ["R. J. Davis", 5, ["RJ Davis"]], ["Brady Manek", 10],
+      ["Leaky Black", 10], ["Puff Johnson", 25], ["Dontrez Styles", 35], ["Kerwin Walton", 40],
+      ["Dawson Garcia", 45], ["Justin McKoy", 45], ["D'Marco Dunn", 55], ["Anthony Harris", 70],
+      ["Will Shaver", 80], ["Creighton Lebo", 85], ["Rob Landry", 90], ["Jackson Watkins", 90],
+      ["Duwe Farris", 90],
+    ], ["Ryan McAdoo", 95]),
+  },
+  {
+    category: "academics",
+    question: "Name a social science major at UNC",
+    daily: ["2026-12-13", 2],
+    answers: plain([
+      ["Economics", 5, ["Econ"]],
+      ["Psychology", 5, ["Psych"]],
+      ["Political Science", 5, ["Poli Sci", "PoliSci"]],
+      ["Business Administration", 10, ["Business", "BSBA"]],
+      ["Media and Journalism", 15, ["Journalism", "MEJO"]],
+      ["Public Policy", 15],
+      ["Sociology", 20],
+      ["Communication Studies", 20, ["Communications", "Comm"]],
+      ["Global Studies", 25],
+      ["Anthropology", 30],
+      ["Peace, War, and Defense", 35, ["PWAD"]],
+      ["Health Policy and Management", 40, ["HPM"]],
+      ["Geography and Environment", 45, ["Geography"]],
+      ["Environmental Studies", 45],
+      ["Women's and Gender Studies", 50],
+      ["African, African American, and Diaspora Studies", 55, ["AAAD"]],
+      ["Community and Global Public Health", 55],
+      ["Medical Anthropology", 60],
+      ["Management and Society", 60],
+      ["Human Development and Family Science", 65, ["HDFS"]],
+    ], ["Human and Organizational Leadership Development", 92]),
+  },
+  {
+    category: "chapel-hill",
+    question: "Name a mountain in North Carolina",
+    daily: ["2026-12-13", 3],
+    answers: plain([
+      ["Mount Mitchell", 5, ["Mt. Mitchell"]],
+      ["Grandfather Mountain", 10, ["Grandfather"]],
+      ["Pilot Mountain", 20, ["Pilot"]],
+      ["Beech Mountain", 25, ["Beech"]],
+      ["Sugar Mountain", 25, ["Sugar"]],
+      ["Chimney Rock", 25],
+      ["Clingmans Dome", 30, ["Kuwohi"]],
+      ["Hanging Rock", 35],
+      ["Mount Pisgah", 40, ["Mt. Pisgah", "Pisgah"]],
+      ["Stone Mountain", 40],
+      ["Roan Mountain", 45, ["Roan", "Roan High Knob"]],
+      ["Crowders Mountain", 45, ["Crowders"]],
+      ["Looking Glass Rock", 50],
+      ["Whiteside Mountain", 65, ["Whiteside"]],
+      ["Mount Craig", 75, ["Mt. Craig"]],
+    ], ["Occoneechee Mountain", 92, ["Occoneechee"]]),
+  },
+  // ---------- Dec 14 ----------
+  {
+    category: "history",
+    question: "Name a player on UNC's 2009 national championship team",
+    daily: ["2026-12-14", 1],
+    answers: people([
+      ["Tyler Hansbrough", 5, ["Psycho T"]], ["Ty Lawson", 5], ["Wayne Ellington", 10], ["Danny Green", 10],
+      ["Deon Thompson", 25], ["Ed Davis", 25], ["Tyler Zeller", 30], ["Bobby Frasor", 40],
+      ["Marcus Ginyard", 40], ["Larry Drew II", 45, ["Larry Drew"]], ["Will Graves", 55], ["Mike Copeland", 75],
+      ["Justin Watts", 75], ["J. B. Tanner", 85, ["JB Tanner"]], ["Patrick Moody", 85], ["Marc Campbell", 90],
+    ], ["Jack Wooten", 95]),
+  },
+  {
+    category: "campus",
+    question: "Name a street that runs through or along UNC's campus",
+    daily: ["2026-12-14", 2],
+    answers: plain(([
+      ["Franklin", "Street", "St", 5], ["Cameron", "Avenue", "Ave", 10], ["South", "Road", "Rd", 15],
+      ["Manning", "Drive", "Dr", 15], ["Columbia", "Street", "St", 20], ["Ridge", "Road", "Rd", 25],
+      ["Raleigh", "Street", "St", 30], ["Country Club", "Road", "Rd", 30], ["Stadium", "Drive", "Dr", 35],
+      ["Pittsboro", "Street", "St", 35], ["Skipper Bowles", "Drive", "Dr", 40], ["Rosemary", "Street", "St", 40],
+      ["Mason Farm", "Road", "Rd", 45], ["Paul Hardin", "Drive", "Dr", 50], ["Fordham", "Boulevard", "Blvd", 50],
+      ["McCauley", "Street", "St", 60],
+    ] as [string, string, string, number][]).map(([n, s, ab, r]): Item => [`${n} ${s}`, r, [n, `${n} ${ab}`]]),
+    ["Boundary Street", 92, ["Boundary", "Boundary St"]]),
+  },
+  {
+    category: "chapel-hill",
+    question: "Name a famous tourist attraction in North Carolina",
+    daily: ["2026-12-14", 3],
+    answers: plain([
+      ["Biltmore Estate", 5, ["Biltmore", "Biltmore House"]],
+      ["Blue Ridge Parkway", 15],
+      ["Outer Banks", 15, ["OBX"]],
+      ["Great Smoky Mountains National Park", 15, ["Great Smoky Mountains", "Smokies", "Smoky Mountains"]],
+      ["Carowinds", 20],
+      ["Grandfather Mountain", 25],
+      ["Cape Hatteras Lighthouse", 25, ["Hatteras Lighthouse"]],
+      ["Wright Brothers National Memorial", 25, ["Wright Brothers Memorial"]],
+      ["Chimney Rock", 25, ["Chimney Rock State Park"]],
+      ["North Carolina Zoo", 25, ["NC Zoo"]],
+      ["Mount Mitchell", 30],
+      ["Charlotte Motor Speedway", 35],
+      ["NASCAR Hall of Fame", 35],
+      ["Tweetsie Railroad", 40, ["Tweetsie"]],
+      ["Duke Chapel", 40],
+      ["Pilot Mountain", 40],
+      ["Lake Norman", 40],
+      ["Jockey's Ridge", 45, ["Jockeys Ridge"]],
+      ["Linville Falls", 45],
+      ["Battleship North Carolina", 55, ["USS North Carolina"]],
+      ["Fort Fisher", 70],
+      ["Tryon Palace", 75],
+    ], ["Old Salem", 92]),
+  },
+  // ---------- Dec 15 ----------
+  {
+    category: "sports",
+    question: "Name a UNC women's soccer alum who played for a national team",
+    daily: ["2026-12-15", 1],
+    answers: people([
+      ["Mia Hamm", 5], ["Tobin Heath", 15], ["Crystal Dunn", 15], ["Kristine Lilly", 25], ["Heather O'Reilly", 30],
+      ["Emily Fox", 35], ["Ashlyn Harris", 35], ["Alessia Russo", 40], ["Lucy Bronze", 45],
+      ["Cindy Parlow Cone", 55, ["Cindy Parlow"]], ["Carla Overbeck", 60], ["Jessica McDonald", 55],
+      ["Allie Long", 55], ["Meghan Klingenberg", 60], ["Whitney Engen", 65], ["Tisha Venturini", 65],
+      ["Cat Whitehill", 70, ["Cat Reddick"]], ["Lindsay Tarpley", 70], ["Lori Chalupny", 75],
+      ["Yael Averbuch", 75], ["April Heinrichs", 75], ["Lotte Wubben-Moy", 75], ["Katie Bowen", 85],
+    ], ["Sarina Wiegman", 95]),
+  },
+  {
+    category: "dining",
+    question: "Name a crop grown for food on North Carolina farms",
+    daily: ["2026-12-15", 2],
+    answers: plain([
+      ["Sweet potatoes", 5, ["Sweet potato"]],
+      ["Strawberries", 10, ["Strawberry"]],
+      ["Blueberries", 15, ["Blueberry"]],
+      ["Corn", 15, ["Sweet corn"]],
+      ["Peanuts", 20, ["Peanut"]],
+      ["Apples", 25, ["Apple"]],
+      ["Peaches", 25, ["Peach"]],
+      ["Watermelon", 25, ["Watermelons"]],
+      ["Tomatoes", 25, ["Tomato"]],
+      ["Pumpkins", 35, ["Pumpkin"]],
+      ["Cucumbers", 40, ["Cucumber", "Pickles"]],
+      ["Soybeans", 40, ["Soybean"]],
+      ["Collard greens", 40, ["Collards"]],
+      ["Muscadine grapes", 45, ["Muscadines", "Muscadine", "Grapes"]],
+      ["Cabbage", 50],
+      ["Pecans", 50, ["Pecan"]],
+      ["Bell peppers", 55, ["Peppers"]],
+      ["Squash", 55],
+      ["Green beans", 55],
+      ["Cantaloupe", 60],
+      ["Wheat", 60],
+    ], ["Scuppernong", 92, ["Scuppernong grapes"]]),
+  },
+  {
+    category: "academics",
+    question: "Name a degree you can earn at UNC (like a BA or MBA)",
+    daily: ["2026-12-15", 3],
+    answers: plain([
+      ["Bachelor of Arts", 5, ["BA", "AB"]],
+      ["Bachelor of Science", 5, ["BS"]],
+      ["Master of Business Administration", 10, ["MBA"]],
+      ["Doctor of Medicine", 10, ["MD"]],
+      ["Doctor of Philosophy", 10, ["PhD"]],
+      ["Juris Doctor", 15, ["JD", "Law degree"]],
+      ["Master of Arts", 20, ["MA"]],
+      ["Master of Science", 20, ["MS"]],
+      ["Bachelor of Science in Nursing", 25, ["BSN"]],
+      ["Master of Public Health", 25, ["MPH"]],
+      ["Bachelor of Science in Business Administration", 30, ["BSBA"]],
+      ["Doctor of Pharmacy", 30, ["PharmD"]],
+      ["Master of Social Work", 35, ["MSW"]],
+      ["Doctor of Dental Surgery", 35, ["DDS"]],
+      ["Bachelor of Fine Arts", 45, ["BFA"]],
+      ["Master of Fine Arts", 50, ["MFA"]],
+      ["Master of Education", 50, ["MEd"]],
+      ["Bachelor of Music", 55, ["BMus"]],
+      ["Master of Public Administration", 55, ["MPA"]],
+      ["Bachelor of Science in Public Health", 60, ["BSPH"]],
+      ["Doctor of Physical Therapy", 60, ["DPT"]],
+      ["Doctor of Education", 65, ["EdD"]],
+      ["Doctor of Nursing Practice", 65, ["DNP"]],
+      ["Master of Accounting", 70, ["MAC"]],
+      ["Doctor of Public Health", 75, ["DrPH"]],
+      ["Master of Laws", 80, ["LLM"]],
+    ], ["Doctor of Audiology", 92, ["AuD"]]),
+  },
+  // ---------- Dec 16 ----------
+  {
+    category: "history",
+    question: "Name a former Tar Heel who won an Olympic gold medal",
+    daily: ["2026-12-16", 1],
+    answers: people([
+      ["Michael Jordan", 5, ["MJ"]], ["Mia Hamm", 10], ["Vince Carter", 25], ["Kristine Lilly", 30],
+      ["Tobin Heath", 30], ["Crystal Dunn", 30], ["Harrison Barnes", 35], ["Heather O'Reilly", 40],
+      ["Emily Fox", 50], ["Sam Perkins", 55], ["Phil Ford", 55], ["Walter Davis", 65],
+      ["Carla Overbeck", 65], ["Cindy Parlow Cone", 65, ["Cindy Parlow"]], ["Charlie Scott", 70],
+      ["Mitch Kupchak", 70], ["Tisha Venturini", 70], ["Lindsay Tarpley", 75],
+      ["Cat Whitehill", 75, ["Cat Reddick"]], ["Lori Chalupny", 80],
+    ], ["Tom LaGarde", 95]),
+  },
+  {
+    category: "chapel-hill",
+    question: "Name a hurricane or tropical storm that hit North Carolina since 2000",
+    daily: ["2026-12-16", 2],
+    answers: plain(([
+      ["Helene", 5], ["Florence", 5], ["Matthew", 15], ["Chantal", 20], ["Dorian", 25], ["Irene", 30],
+      ["Isabel", 40], ["Michael", 40], ["Sandy", 40], ["Ian", 45], ["Debby", 50], ["Isaias", 55],
+      ["Arthur", 70], ["Idalia", 70], ["Erin", 70], ["Fred", 75],
+    ] as [string, number][]).map(([n, r]): Item => [n, r, [`Hurricane ${n}`, `Tropical Storm ${n}`]]),
+    ["Ophelia", 92, ["Hurricane Ophelia", "Tropical Storm Ophelia"]]),
+  },
+  {
+    category: "academics",
+    question: "Name a scholarship, honors program or academic honor at UNC",
+    daily: ["2026-12-16", 3],
+    answers: plain([
+      ["Morehead-Cain Scholarship", 10, ["Morehead-Cain", "Morehead Cain", "Morehead"]],
+      ["Dean's List", 10],
+      ["Honors Carolina", 15, ["Honors"]],
+      ["Robertson Scholars", 25, ["Robertson", "Robertson Scholarship"]],
+      ["Phi Beta Kappa", 25, ["PBK"]],
+      ["Carolina Covenant", 30, ["Covenant"]],
+      ["Rhodes Scholarship", 40, ["Rhodes", "Rhodes Scholar"]],
+      ["Latin honors", 45, ["Summa cum laude", "Magna cum laude", "Cum laude"]],
+      ["Fulbright", 50, ["Fulbright Scholarship"]],
+      ["Johnston Scholars", 55, ["Johnston", "James M. Johnston Scholarship"]],
+      ["Buckley Public Service Scholars", 65, ["Buckley", "BPSS"]],
+      ["Truman Scholarship", 65, ["Truman"]],
+      ["Order of the Golden Fleece", 70, ["Golden Fleece"]],
+    ], ["Chancellor's Science Scholars", 92, ["CSS"]]),
+  },
+  // ---------- Dec 17 ----------
+  {
+    category: "sports",
+    question: "Name a stadium or arena in North Carolina",
+    daily: ["2026-12-17", 1],
+    answers: plain([
+      ["Dean Smith Center", 5, ["Dean Dome", "Smith Center"]],
+      ["Kenan Stadium", 5, ["Kenan Memorial Stadium", "Kenan"]],
+      ["Cameron Indoor Stadium", 10, ["Cameron Indoor", "Cameron"]],
+      ["Bank of America Stadium", 15],
+      ["Spectrum Center", 20],
+      ["Lenovo Center", 20, ["PNC Arena", "RBC Center"]],
+      ["Carter-Finley Stadium", 20, ["Carter-Finley", "Carter Finley"]],
+      ["Durham Bulls Athletic Park", 25, ["DBAP"]],
+      ["Wallace Wade Stadium", 30, ["Wallace Wade"]],
+      ["Charlotte Motor Speedway", 30],
+      ["Carmichael Arena", 35, ["Carmichael"]],
+      ["Greensboro Coliseum", 40, ["First Horizon Coliseum"]],
+      ["Reynolds Coliseum", 45],
+      ["Truist Field", 50],
+      ["Boshamer Stadium", 55, ["Bosh"]],
+      ["Allegacy Stadium", 60, ["Allegacy Federal Credit Union Stadium"]],
+      ["Lawrence Joel Veterans Memorial Coliseum", 60, ["Joel Coliseum"]],
+      ["North Wilkesboro Speedway", 70],
+    ], ["Bowman Gray Stadium", 92]),
+  },
+  {
+    category: "campus",
+    question: "Name a UNC office or service students go to for help",
+    daily: ["2026-12-17", 2],
+    answers: plain([
+      ["Campus Health", 10, ["Campus Health Services"]],
+      ["CAPS", 15, ["Counseling and Psychological Services"]],
+      ["Student Stores", 20, ["UNC Student Stores"]],
+      ["University Career Services", 25, ["Career Services", "UCS"]],
+      ["Writing and Learning Center", 25, ["Writing Center", "Learning Center"]],
+      ["Academic Advising", 25, ["Advising"]],
+      ["Office of the University Registrar", 35, ["Registrar"]],
+      ["Dean of Students", 35, ["Office of the Dean of Students"]],
+      ["Carolina Housing", 35, ["Housing"]],
+      ["One Card Office", 40, ["OneCard Office", "One Card"]],
+      ["Scholarships and Student Aid", 40, ["Financial Aid", "Office of Scholarships and Student Aid"]],
+      ["Study Abroad Office", 45, ["Study Abroad"]],
+      ["UNC Police", 45, ["Police", "Campus Police"]],
+      ["Accessibility Resources and Service", 50, ["ARS", "Accessibility Resources"]],
+      ["LGBTQ Center", 50],
+      ["Campus Y", 50],
+      ["Carolina Women's Center", 55, ["Women's Center"]],
+      ["Gender Violence Services", 70],
+    ], ["Ombuds Office", 92, ["Ombuds", "University Ombuds Office"]]),
+  },
+  {
+    category: "chapel-hill",
+    question: "Name a mall or shopping center in the Triangle, past or present",
+    daily: ["2026-12-17", 3],
+    answers: plain([
+      ["Crabtree Valley Mall", 10, ["Crabtree"]],
+      ["The Streets at Southpoint", 10, ["Southpoint", "Southpoint Mall"]],
+      ["University Place", 20, ["University Mall"]],
+      ["North Hills", 20],
+      ["Triangle Town Center", 30],
+      ["Cary Towne Center", 40],
+      ["Tanger Outlets Mebane", 40, ["Tanger Outlets"]],
+      ["Cameron Village", 45, ["Village District"]],
+      ["Brier Creek Commons", 45, ["Brier Creek"]],
+      ["Northgate Mall", 50, ["Northgate"]],
+      ["Fenton", 50],
+      ["Waverly Place", 55],
+      ["Park West Village", 55],
+      ["Eastgate Crossing", 55, ["Eastgate"]],
+      ["Patterson Place", 60],
+      ["Crossroads Plaza", 60],
+      ["Brightleaf Square", 65],
+    ], ["Carr Mill Mall", 92, ["Carr Mill"]]),
+  },
+  // ---------- Dec 18 ----------
+  {
+    category: "history",
+    question: "Name a player on UNC's 2005 national championship team",
+    daily: ["2026-12-18", 1],
+    answers: people([
+      ["Raymond Felton", 5], ["Sean May", 5], ["Rashad McCants", 10], ["Marvin Williams", 15],
+      ["Jawad Williams", 30], ["Jackie Manuel", 35], ["Melvin Scott", 40], ["David Noel", 40],
+      ["Reyshawn Terry", 55], ["Quentin Thomas", 60], ["Wes Miller", 50], ["Jesse Holley", 70],
+      ["C. J. Hooker", 85, ["CJ Hooker"]], ["Brooks Foster", 85], ["Damion Grant", 90],
+    ], ["Byron Sanders", 95]),
+  },
+  {
+    category: "sports",
+    question: "Name a UNC player coached by Roy Williams who went on to play in the NBA",
+    daily: ["2026-12-18", 2],
+    answers: people([
+      ["Harrison Barnes", 5], ["Tyler Hansbrough", 5], ["Coby White", 5], ["Cole Anthony", 10],
+      ["Ty Lawson", 10], ["Danny Green", 10], ["Raymond Felton", 15], ["Cam Johnson", 15, ["Cameron Johnson"]],
+      ["Marvin Williams", 20], ["Sean May", 20], ["Justin Jackson", 20], ["Wayne Ellington", 20],
+      ["Caleb Love", 25], ["Tyler Zeller", 25], ["Theo Pinson", 30], ["Rashad McCants", 30],
+      ["Day'Ron Sharpe", 30, ["Dayron Sharpe"]], ["Ed Davis", 35], ["John Henson", 35],
+      ["Kendall Marshall", 35], ["Reggie Bullock", 35], ["Nassir Little", 35], ["Brice Johnson", 40],
+      ["Marcus Paige", 40], ["P. J. Hairston", 40, ["PJ Hairston"]], ["James Michael McAdoo", 45],
+      ["Brandan Wright", 45], ["Tony Bradley", 50], ["Walker Kessler", 50], ["Leaky Black", 50],
+      ["Isaiah Hicks", 65], ["Jawad Williams", 75],
+    ], ["David Noel", 93]),
+  },
+  {
+    category: "academics",
+    question: "Name a break or event on UNC's academic calendar",
+    daily: ["2026-12-18", 3],
+    answers: plain([
+      ["Spring Break", 5],
+      ["Fall Break", 10],
+      ["Thanksgiving Break", 10],
+      ["Winter Break", 15],
+      ["Final Exams", 15, ["Finals", "Exams", "Exam Week"]],
+      ["LDOC", 20, ["Last Day of Classes"]],
+      ["Commencement", 20, ["Graduation"]],
+      ["FDOC", 30, ["First Day of Classes"]],
+      ["Midterms", 30],
+      ["University Day", 35],
+      ["Reading Day", 40, ["Reading Days"]],
+      ["Martin Luther King Jr. Day", 40, ["MLK Day"]],
+      ["Summer School", 45, ["Summer Session"]],
+      ["Course registration", 45, ["Registration"]],
+      ["Drop/add deadline", 45, ["Drop add", "Add drop", "Drop deadline"]],
+      ["Orientation", 50, ["New Student Orientation"]],
+      ["Well-Being Day", 55, ["Wellness Day", "Well-Being Days", "Wellness Days"]],
+    ], ["Maymester", 92]),
+  },
+  // ---------- Dec 19 ----------
+  {
+    category: "history",
+    question: "Name a player or coach with UNC ties in the Naismith Basketball Hall of Fame",
+    daily: ["2026-12-19", 1],
+    answers: people([
+      ["Michael Jordan", 5, ["MJ"]], ["Dean Smith", 10], ["Roy Williams", 10], ["Vince Carter", 10],
+      ["James Worthy", 15], ["Larry Brown", 45], ["Sylvia Hatchell", 45], ["Billy Cunningham", 50],
+      ["Bob McAdoo", 50], ["Charlie Scott", 55], ["Walter Davis", 55], ["George Karl", 60],
+      ["Frank McGuire", 70], ["Bobby Jones", 70],
+    ], ["Ben Carnevale", 95]),
+  },
+  {
+    category: "sports",
+    question: "Name the team nickname of another ACC school",
+    daily: ["2026-12-19", 2],
+    answers: plain([
+      ["Blue Devils", 5, ["Duke"]],
+      ["Wolfpack", 5, ["NC State"]],
+      ["Demon Deacons", 10, ["Wake Forest", "Deacs"]],
+      ["Cavaliers", 15, ["Virginia", "UVA", "Wahoos", "Hoos"]],
+      ["Hokies", 15, ["Virginia Tech"]],
+      ["Tigers", 15, ["Clemson"]],
+      ["Seminoles", 15, ["Florida State", "FSU", "Noles"]],
+      ["Hurricanes", 20, ["Miami", "Canes"]],
+      ["Yellow Jackets", 20, ["Georgia Tech"]],
+      ["Cardinals", 25, ["Louisville"]],
+      ["Fighting Irish", 25, ["Notre Dame", "Irish"]],
+      ["Panthers", 30, ["Pitt", "Pittsburgh"]],
+      ["Orange", 30, ["Syracuse"]],
+      ["Eagles", 35, ["Boston College", "BC"]],
+      ["Golden Bears", 45, ["Cal", "California", "Bears"]],
+      ["Cardinal", 50, ["Stanford"]],
+    ], ["Mustangs", 90, ["SMU"]]),
+  },
+  {
+    category: "chapel-hill",
+    question: "Name a famous musician from North Carolina",
+    daily: ["2026-12-19", 3],
+    answers: people([
+      ["J. Cole", 5, ["J Cole"]], ["James Taylor", 10], ["Luke Combs", 10], ["Eric Church", 20],
+      ["DaBaby", 20], ["Chris Daughtry", 30], ["Fantasia", 30, ["Fantasia Barrino"]], ["Scotty McCreery", 35],
+      ["Ben Folds", 40], ["Nina Simone", 45], ["The Avett Brothers", 45, ["Avett Brothers"]],
+      ["Rapsody", 50], ["Anthony Hamilton", 50], ["John Coltrane", 50], ["Randy Travis", 50],
+      ["Thelonious Monk", 60], ["Roberta Flack", 60], ["Earl Scruggs", 65], ["Doc Watson", 65],
+      ["Ben E. King", 65], ["Petey Pablo", 65], ["Rhiannon Giddens", 70], ["9th Wonder", 70],
+    ], ["Tori Amos", 92]),
+  },
+  // ---------- Unlimited only: daily prompts for Dec 3–19 before the Dec 2, 2026 rewrite ----------
+  {
+    category: "sports",
+    question: "Name a year UNC men's basketball made the Final Four",
     answers: years(
       [[2017, 15], [2022, 15], [2009, 20], [2005, 20], [2016, 25], [2008, 30], [1993, 35], [1982, 35],
        [2000, 50], [1998, 55], [1997, 55], [1995, 60], [1991, 60], [1981, 65], [1977, 65], [1957, 60],
@@ -515,7 +1592,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "chapel-hill",
     question: "Name a county that borders Orange County, NC",
-    daily: ["2026-12-03", 2],
     answers: [
       ["Durham", 10], ["Chatham", 20], ["Alamance", 25], ["Person", 55], ["Caswell", 92],
     ].map(([county, rarity]) => ({
@@ -528,7 +1604,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "sports",
     question: "Name a year UNC women's soccer won the national championship",
-    daily: ["2026-12-03", 3],
     answers: years(
       [[2024, 15], [2012, 30], [2009, 40], [2008, 40], [2006, 45], [2003, 50], [2000, 55], [1999, 60],
        [1997, 65], [1996, 65], [1994, 70], [1993, 70], [1992, 70], [1991, 70], [1990, 75], [1989, 75],
@@ -536,11 +1611,9 @@ export const prompts: SeedPrompt[] = [
       [1982, 92],
     ),
   },
-  // ---------- Dec 4 ----------
   {
     category: "sports",
     question: "Name a head coach of UNC football",
-    daily: ["2026-12-04", 1],
     answers: [
       ...people([
         ["Mack Brown", 5], ["Bill Belichick", 5], ["Larry Fedora", 20], ["Butch Davis", 25],
@@ -560,7 +1633,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "history",
     question: "Name a president of the UNC System (1930 to today)",
-    daily: ["2026-12-04", 2],
     answers: people([
       ["Peter Hans", 15], ["Margaret Spellings", 25], ["Erskine Bowles", 30], ["William Friday", 35, ["Bill Friday"]],
       ["Tom Ross", 45, ["Thomas Ross"]], ["Frank Porter Graham", 45, ["Frank Graham"]], ["Molly Broad", 55, ["Molly Corbett Broad"]],
@@ -571,18 +1643,15 @@ export const prompts: SeedPrompt[] = [
   {
     category: "sports",
     question: "Name a year UNC field hockey won the national championship",
-    daily: ["2026-12-04", 3],
     answers: years(
       [[2023, 15], [2022, 20], [2020, 30], [2019, 30], [2018, 35], [2009, 55], [2007, 60], [1997, 75],
        [1996, 75], [1995, 80]],
       [1989, 92],
     ),
   },
-  // ---------- Dec 5 (showcase) ----------
   {
     category: "sports",
     question: "Name a varsity sport at UNC",
-    daily: ["2026-12-05", 1],
     answers: [
       { text: "Basketball", rarity: 5 },
       { text: "Football", rarity: 5 },
@@ -606,7 +1675,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "history",
     question: "Name a county in North Carolina",
-    daily: ["2026-12-05", 2],
     answers: NC_COUNTIES.map((county) => ({
       text: county,
       aliases: [`${county} County`],
@@ -614,11 +1682,9 @@ export const prompts: SeedPrompt[] = [
       golden: county === "Tyrrell",
     })),
   },
-  // ---------- Dec 6 ----------
   {
     category: "sports",
     question: "Name a UNC men's basketball player picked in the first round of the NBA draft",
-    daily: ["2026-12-06", 1],
     answers: people([
       ["Michael Jordan", 5], ["Vince Carter", 10], ["James Worthy", 15], ["Antawn Jamison", 20],
       ["Jerry Stackhouse", 20], ["Rasheed Wallace", 20], ["Tyler Hansbrough", 20], ["Harrison Barnes", 20],
@@ -639,7 +1705,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "history",
     question: "Name an official North Carolina state symbol",
-    daily: ["2026-12-06", 2],
     answers: plain([
       ["Cardinal", 10, ["Northern cardinal"]],
       ["Dogwood", 10, ["Flowering dogwood"]],
@@ -685,7 +1750,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "dining",
     question: "Name a place to eat on campus run by Carolina Dining Services",
-    daily: ["2026-12-06", 3],
     answers: plain([
       ["Chase Dining Hall", 10, ["Chase", "Chase Hall", "Rams Head Dining"]],
       ["Top of Lenoir", 10, ["Lenoir", "Lenoir Dining Hall", "TOL"]],
@@ -718,11 +1782,9 @@ export const prompts: SeedPrompt[] = [
       ["Cafe Converge", 80],
     ], ["Raynor Food Center", 95]),
   },
-  // ---------- Dec 7 ----------
   {
     category: "academics",
     question: "Name an undergraduate major at UNC",
-    daily: ["2026-12-07", 1],
     answers: plain([
       ["Computer Science", 5, ["CS", "Comp Sci"]],
       ["Business Administration", 5, ["Business", "BSBA"]],
@@ -792,7 +1854,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "sports",
     question: "Name a bowl game UNC football has played in",
-    daily: ["2026-12-07", 2],
     answers: named("Bowl", [
       ["Duke's Mayo", 10], ["Orange", 20], ["Sun", 25], ["Gator", 25], ["Peach", 30], ["Belk", 30],
       ["Music City", 35], ["Military", 35], ["Holiday", 40], ["Fenway", 40], ["Russell Athletic", 45],
@@ -804,7 +1865,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "campus",
     question: "Name a stop on UNC's official self-guided campus tour",
-    daily: ["2026-12-07", 3],
     answers: plain([
       ["Old Well", 5],
       ["Franklin Street", 15],
@@ -842,11 +1902,9 @@ export const prompts: SeedPrompt[] = [
       ["Service Mural", 80, ["School of Government"]],
     ], ["Pettigrew Hall", 92]),
   },
-  // ---------- Dec 8 ----------
   {
     category: "sports",
     question: "Name a UNC men's basketball ACC Player of the Year",
-    daily: ["2026-12-08", 1],
     answers: people([
       ["Michael Jordan", 10], ["Tyler Hansbrough", 15], ["R. J. Davis", 15, ["RJ Davis"]],
       ["Antawn Jamison", 30], ["Justin Jackson", 30], ["Ty Lawson", 30], ["Tyler Zeller", 35],
@@ -857,7 +1915,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "chapel-hill",
     question: "Name a street that meets Franklin Street in Chapel Hill",
-    daily: ["2026-12-08", 2],
     // Every named street sharing an intersection with Franklin in OpenStreetMap (driveways left out).
     answers: plain([
       ["Columbia Street", 10, ["Columbia", "North Columbia Street", "South Columbia Street"]],
@@ -896,7 +1953,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "history",
     question: "Name a Civil War battle fought in North Carolina",
-    daily: ["2026-12-08", 3],
     answers: plain([
       ["Bentonville", 20],
       ["Fort Fisher", 20, ["First Battle of Fort Fisher", "Second Battle of Fort Fisher"]],
@@ -923,11 +1979,9 @@ export const prompts: SeedPrompt[] = [
       aliases: [...(a.aliases ?? []), `Battle of ${a.text}`],
     })),
   },
-  // ---------- Dec 9 ----------
   {
     category: "campus",
     question: "Name a UNC building or place named for a UNC president or chancellor",
-    daily: ["2026-12-09", 1],
     answers: plain([
       ["Frank Porter Graham Student Union", 15, ["Student Union", "Carolina Union", "FPG Student Union"]],
       ["Chase Dining Hall", 20, ["Chase", "Chase Hall"]],
@@ -954,7 +2008,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "academics",
     question: "Name a requirement in UNC's IDEAs in Action gen ed curriculum",
-    daily: ["2026-12-09", 2],
     answers: plain([
       ["Lifetime Fitness", 15, ["LFIT"]],
       ["First-Year Seminar", 20, ["FY-Seminar", "First Year Seminar"]],
@@ -984,7 +2037,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "sports",
     question: "Name the team nickname of a UNC System school",
-    daily: ["2026-12-09", 3],
     answers: plain([
       ["Tar Heels", 5, ["Heels"]],
       ["Wolfpack", 5],
@@ -1003,11 +2055,9 @@ export const prompts: SeedPrompt[] = [
       ["Vikings", 60],
     ], ["Fighting Pickles", 95, ["Fighting Pickle", "Pickles"]]),
   },
-  // ---------- Dec 10 ----------
   {
     category: "dining",
     question: "Name a restaurant chain that started in North Carolina",
-    daily: ["2026-12-10", 1],
     answers: plain([
       ["Bojangles", 10, ["Bojangles'"]],
       ["Cook Out", 10, ["Cookout"]],
@@ -1034,7 +2084,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "sports",
     question: "Name a UNC football player picked in the first round of the NFL draft",
-    daily: ["2026-12-10", 2],
     answers: people([
       ["Lawrence Taylor", 5, ["LT"]], ["Julius Peppers", 10], ["Drake Maye", 10],
       ["Mitchell Trubisky", 15, ["Mitch Trubisky"]], ["Omarion Hampton", 30], ["Eric Ebron", 35],
@@ -1048,7 +2097,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "history",
     question: "Name a lighthouse in North Carolina, standing or lost",
-    daily: ["2026-12-10", 3],
     answers: plain([
       ["Cape Hatteras", 5],
       ["Bodie Island", 30],
@@ -1079,11 +2127,9 @@ export const prompts: SeedPrompt[] = [
       aliases: [...(a.aliases ?? []), `${a.text} Lighthouse`, `${a.text} Light`],
     })),
   },
-  // ---------- Dec 11 ----------
   {
     category: "chapel-hill",
     question: "Name a school in Chapel Hill-Carrboro City Schools",
-    daily: ["2026-12-11", 1],
     answers: plain([
       ["Chapel Hill High School", 10, ["Chapel Hill High", "CHHS"]],
       ["East Chapel Hill High School", 10, ["East Chapel Hill High", "East Chapel Hill", "ECHHS"]],
@@ -1107,7 +2153,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "sports",
     question: "Name a UNC women's soccer player who won the Hermann Trophy or an NCAA College Cup MVP award",
-    daily: ["2026-12-11", 2],
     answers: people([
       ["Mia Hamm", 5], ["Crystal Dunn", 20], ["Kristine Lilly", 25], ["Heather O'Reilly", 30],
       ["Cindy Parlow", 35, ["Cindy Parlow Cone"]], ["Kate Faasse", 35], ["Tisha Venturini", 45],
@@ -1122,7 +2167,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "academics",
     question: "Name a UNC course subject code (the letters before a course number)",
-    daily: ["2026-12-11", 3],
     answers: Object.entries(COURSE_CODES).map(([code, name]) => ({
       text: code,
       aliases: name.toUpperCase() === code ? [] : [name],
@@ -1130,11 +2174,9 @@ export const prompts: SeedPrompt[] = [
       golden: code === "NAVS",
     })),
   },
-  // ---------- Dec 12 ----------
   {
     category: "history",
     question: "Name a governor of North Carolina since 1900",
-    daily: ["2026-12-12", 1],
     answers: people([
       ["Josh Stein", 5], ["Roy Cooper", 5], ["Pat McCrory", 15], ["Jim Hunt", 20, ["James B. Hunt", "James Hunt"]],
       ["Bev Perdue", 25, ["Beverly Perdue"]], ["Mike Easley", 25], ["Terry Sanford", 40],
@@ -1153,7 +2195,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "campus",
     question: "Name a UNC building or landmark that dates to before 1900",
-    daily: ["2026-12-12", 2],
     answers: plain([
       ["Old East", 10],
       ["Old Well", 10],
@@ -1175,18 +2216,15 @@ export const prompts: SeedPrompt[] = [
   {
     category: "sports",
     question: "Name a year UNC baseball made the College World Series",
-    daily: ["2026-12-12", 3],
     answers: years(
       [[2026, 10], [2024, 20], [2018, 30], [2013, 35], [2011, 40], [2007, 40], [2006, 40], [2009, 45],
        [2008, 45], [1989, 70], [1978, 75], [1966, 80]],
       [1960, 92],
     ),
   },
-  // ---------- Dec 13 ----------
   {
     category: "sports",
     question: "Name a UNC men's basketball player who won national player of the year or Final Four Most Outstanding Player",
-    daily: ["2026-12-13", 1],
     answers: people([
       ["Michael Jordan", 5], ["Tyler Hansbrough", 15], ["Antawn Jamison", 25], ["James Worthy", 25],
       ["Sean May", 30], ["Joel Berry II", 35, ["Joel Berry"]], ["Phil Ford", 40], ["Wayne Ellington", 40],
@@ -1196,7 +2234,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "academics",
     question: "Name a North Carolina community college",
-    daily: ["2026-12-13", 2],
     answers: plain([
       ["Wake Technical Community College", 5, ["Wake Tech"]],
       ["Durham Technical Community College", 10, ["Durham Tech"]],
@@ -1260,7 +2297,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "chapel-hill",
     question: "Name a mayor of Chapel Hill",
-    daily: ["2026-12-13", 3],
     answers: people([
       ["Jessica Anderson", 10], ["Pam Hemminger", 15], ["Mark Kleinschmidt", 30], ["Howard Lee", 35, ["Howard N. Lee"]],
       ["Kevin Foy", 40], ["Rosemary Waldorf", 55], ["Ken Broun", 65, ["Kenneth Broun"]], ["Jonathan Howes", 65],
@@ -1273,11 +2309,9 @@ export const prompts: SeedPrompt[] = [
       ["Andrew Mickel", 90], ["John White", 90], ["John W. Carr", 90], ["Hugh Blair Guthrie", 90, ["Hugh Guthrie"]],
     ], ["Zebulon Council", 92]),
   },
-  // ---------- Dec 14 ----------
   {
     category: "campus",
     question: "Name a UNC building on Cameron Avenue",
-    daily: ["2026-12-14", 1],
     answers: plain([
       ["South Building", 10],
       ["Old East", 10],
@@ -1312,7 +2346,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "history",
     question: "Name a North Carolina state park or state recreation area",
-    daily: ["2026-12-14", 2],
     answers: named("State Park", [
       ["Jockey's Ridge", 15], ["Mount Mitchell", 15], ["William B. Umstead", 20, ["Umstead"]], ["Eno River", 20],
       ["Hanging Rock", 25], ["Pilot Mountain", 25], ["Grandfather Mountain", 30], ["Chimney Rock", 30],
@@ -1333,7 +2366,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "sports",
     question: "Name a head coach of UNC baseball",
-    daily: ["2026-12-14", 3],
     answers: people([
       ["Scott Forbes", 10], ["Mike Fox", 15], ["Mike Roberts", 45], ["Walter Rabb", 55], ["Bunny Hearn", 70],
       ["Bill Fetzer", 70], ["Bob Lawson", 85], ["James Ashmore", 85], ["Charles Doak", 85, ["Charles A. Doak"]],
@@ -1344,11 +2376,9 @@ export const prompts: SeedPrompt[] = [
       ["Vern Duncan", 92],
     ], ["Perrin Busbee", 95]),
   },
-  // ---------- Dec 15 ----------
   {
     category: "sports",
     question: "Name a year UNC won the ACC men's basketball tournament",
-    daily: ["2026-12-15", 1],
     answers: years(
       [[2016, 15], [2008, 20], [2007, 25], [1998, 30], [1997, 35], [1994, 40], [1982, 45], [1991, 45],
        [1989, 50], [1981, 55], [1977, 55], [1979, 60], [1975, 65], [1972, 65], [1969, 70], [1968, 70], [1967, 70]],
@@ -1358,7 +2388,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "dining",
     question: "Name a campus building or school with a Carolina Dining Services location inside",
-    daily: ["2026-12-15", 2],
     answers: plain([
       ["Lenoir Hall", 10, ["Lenoir"]],
       ["Chase Hall", 10, ["Chase"]],
@@ -1378,7 +2407,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "academics",
     question: "Name a language that has its own course code at UNC",
-    daily: ["2026-12-15", 3],
     answers: plain([
       ["Spanish", 5], ["French", 5], ["Chinese", 5, ["Mandarin"]], ["German", 10], ["Italian", 10],
       ["Japanese", 10], ["Arabic", 10], ["Korean", 15], ["Latin", 15], ["Portuguese", 20], ["Russian", 20],
@@ -1389,11 +2417,9 @@ export const prompts: SeedPrompt[] = [
       ["Macedonian", 75], ["Yoruba", 75], ["Lingala", 85], ["Wolof", 85],
     ], ["Chichewa", 95]),
   },
-  // ---------- Dec 16 ----------
   {
     category: "history",
     question: "Name a U.S. senator from North Carolina since 1945",
-    daily: ["2026-12-16", 1],
     // Roy Cooper won the seat on Nov 3, 2026 and takes office in January 2027; accepted as the likeliest guess.
     answers: people([
       ["Roy Cooper", 10],
@@ -1409,7 +2435,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "sports",
     question: "Name a team UNC football has played in a bowl game",
-    daily: ["2026-12-16", 2],
     answers: plain([
       ["Texas", 20], ["West Virginia", 25], ["South Carolina", 25], ["Oregon", 30], ["Texas A&M", 30],
       ["Connecticut", 35, ["UConn"]], ["Georgia", 35], ["Michigan", 40], ["Alabama", 40], ["Tennessee", 40],
@@ -1423,7 +2448,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "chapel-hill",
     question: "Name a park run by the Town of Chapel Hill",
-    daily: ["2026-12-16", 3],
     answers: plain([
       ["Southern Community Park", 30, ["Southern Park"]],
       ["Cedar Falls Park", 35, ["Cedar Falls"]],
@@ -1441,11 +2465,9 @@ export const prompts: SeedPrompt[] = [
       ["Westwood Park", 80],
     ], ["Burlington Park", 92]),
   },
-  // ---------- Dec 17 ----------
   {
     category: "academics",
     question: "Name a private college or university in North Carolina",
-    daily: ["2026-12-17", 1],
     answers: plain([
       ["Duke University", 5, ["Duke"]],
       ["Wake Forest University", 5, ["Wake Forest", "Wake"]],
@@ -1499,7 +2521,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "campus",
     question: "Name a UNC building with a Franklin Street address",
-    daily: ["2026-12-17", 2],
     answers: plain([
       ["Morehead Planetarium", 15, ["Morehead Planetarium and Science Center", "Morehead Building"]],
       ["Graham Memorial", 35],
@@ -1517,7 +2538,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "history",
     question: "Name a North Carolina State Historic Site",
-    daily: ["2026-12-17", 3],
     answers: plain([
       ["North Carolina State Capitol", 20, ["State Capitol", "NC State Capitol"]],
       ["Fort Fisher", 25],
@@ -1546,11 +2566,9 @@ export const prompts: SeedPrompt[] = [
       ["Thomas Day House", 85, ["Thomas Day"]],
     ], ["Town Creek Indian Mound", 92, ["Town Creek"]]),
   },
-  // ---------- Dec 18 ----------
   {
     category: "history",
     question: "Name a river in North Carolina",
-    daily: ["2026-12-18", 1],
     answers: named("River", [
       ["Cape Fear", 10], ["Neuse", 15], ["Haw", 15], ["Eno", 15], ["Yadkin", 25], ["French Broad", 25],
       ["New", 25], ["Tar", 30], ["Catawba", 30], ["Roanoke", 30], ["Pamlico", 35], ["Dan", 40], ["Chowan", 45],
@@ -1580,7 +2598,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "campus",
     question: "Name a UNC building named, at least in part, for a woman",
-    daily: ["2026-12-18", 2],
     answers: plain([
       ["Sonja Haynes Stone Center", 25, ["Stone Center"]],
       ["Spencer Residence Hall", 35, ["Spencer", "Spencer Hall"]], // Cornelia Phillips Spencer
@@ -1607,7 +2624,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "chapel-hill",
     question: "Name a city, town, township or community in Orange County, NC",
-    daily: ["2026-12-18", 3],
     answers: plain([
       ["Chapel Hill", 5], ["Carrboro", 5], ["Hillsborough", 10], ["Durham", 20], ["Mebane", 25],
       ["Efland", 40], ["Cedar Grove", 50], ["Eno", 55], ["Bingham", 65], ["Little River", 70], ["Cheeks", 75],
@@ -1617,11 +2633,9 @@ export const prompts: SeedPrompt[] = [
       ["Laws", 90], ["Miles", 90], ["Piney Grove", 90], ["Teer", 90],
     ], ["Calvander", 95]),
   },
-  // ---------- Dec 19 ----------
   {
     category: "academics",
     question: "Name an undergraduate minor at UNC",
-    daily: ["2026-12-19", 1],
     answers: plain([
       ["Business Administration", 15, ["Business"]], ["Computer Science", 15, ["CS", "Comp Sci"]],
       ["Entrepreneurship", 20], ["Spanish", 20], ["Creative Writing", 25], ["Economics", 25, ["Econ"]],
@@ -1661,7 +2675,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "history",
     question: "Name a county seat in North Carolina",
-    daily: ["2026-12-19", 2],
     answers: NC_COUNTY_SEATS.map((seat) => ({
       text: seat,
       rarity: seat === "Bolivia" ? 95 : COMMON_SEATS[seat] ?? 75,
@@ -1671,7 +2684,6 @@ export const prompts: SeedPrompt[] = [
   {
     category: "chapel-hill",
     question: "Name a Chapel Hill place on the National Register of Historic Places",
-    daily: ["2026-12-19", 3],
     answers: plain([
       ["Carolina Inn", 20],
       ["Old East", 20, ["Old East, University of North Carolina"]],
@@ -1689,7 +2701,6 @@ export const prompts: SeedPrompt[] = [
       ["Alexander Hogan Plantation", 90],
     ], ["Arthur C. and Mary S.A. Nash House", 95, ["Nash House"]]),
   },
-  // ---------- Unlimited only ----------
   {
     category: "sports",
     question: "Name a year UNC men's lacrosse won the national championship",
