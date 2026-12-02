@@ -1235,7 +1235,7 @@ export const prompts: SeedPrompt[] = [
       ["Habitat for Humanity", 35, ["Habitat"]],
       ["Muslim Students Association", 40, ["MSA"]],
       ["Asian Students Association", 40, ["ASA"]],
-      ["Carolina Hispanic Association", 40, ["CHispA"]],
+      ["Mi Pueblo", 40, ["Carolina Hispanic Association", "CHispA"]],
       ["Hillel", 40, ["UNC Hillel"]],
       ["InterVarsity", 40],
       ["Cru", 45],
