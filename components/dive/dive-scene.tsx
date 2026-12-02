@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { BUCKET, LANTERN, RAM, drawSprite, paintScene } from "./art";
 import { cn } from "@/utils/cn";
 import {
@@ -28,6 +28,9 @@ function getSceneUrl() {
 const RIDER_W = 16;
 const RIDER_H = 15;
 const BUCKET_W = 14;
+/** Scene y of the grass line and of the Old Well's cupola top. */
+const GROUND_Y = 94;
+const CUPOLA_Y = 34;
 
 export function DiveScene({
   feet,
@@ -35,6 +38,7 @@ export function DiveScene({
   lantern,
   pop,
   dark = 0,
+  groundAt,
   className,
 }: {
   feet: number;
@@ -43,23 +47,30 @@ export function DiveScene({
   pop: { key: number; text: string; golden?: boolean } | null;
   /** 0 to 1: dims the whole scene, e.g. when time ran out. */
   dark?: number;
+  /**
+   * Home page only: put the grass line at this fraction of the height (sky
+   * colour fills above the art) and hang the rope from the Old Well's cupola.
+   */
+  groundAt?: number;
   className?: string;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const riderRef = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
 
-  useEffect(() => {
+  // Measure before the first paint: a ResizeObserver alone reports only after
+  // the browser has painted, which flashed a blank frame on every Descend.
+  useLayoutEffect(() => {
     const box = boxRef.current!;
-    const observer = new ResizeObserver(() =>
-      setSize({ w: box.clientWidth, h: box.clientHeight }),
-    );
+    const measure = () => setSize({ w: box.clientWidth, h: box.clientHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
     observer.observe(box);
     return () => observer.disconnect();
   }, []);
 
   const ready = size.w > 0;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!riderRef.current) return;
     const ctx = riderRef.current.getContext("2d")!;
     ctx.clearRect(0, 0, RIDER_W, RIDER_H);
@@ -73,11 +84,15 @@ export function DiveScene({
   const riderScale = (scale * 4) / 3;
   const bucket = bucketY(feet) * scale;
   // Keep the bucket at 40% of the height, but never show past the scene's ends.
-  const offset = Math.min(
-    0,
-    Math.max(size.h - SCENE_HEIGHT * scale, 0.4 * size.h - bucket),
-  );
+  const offset =
+    groundAt === undefined
+      ? Math.min(
+          0,
+          Math.max(size.h - SCENE_HEIGHT * scale, 0.4 * size.h - bucket),
+        )
+      : groundAt * size.h - GROUND_Y * scale;
   const riderTop = offset + bucket;
+  const ropeTop = groundAt === undefined ? 0 : offset + CUPOLA_Y * scale;
   // The shaft sits at the horizontal centre; narrow screens see the middle strip.
   const centerX = size.w / 2;
   const sceneLeft = centerX - SHAFT_X * scale;
@@ -110,7 +125,12 @@ export function DiveScene({
               "absolute top-0 border-l border-[#8a6a3a] bg-[#d9b77e] motion-safe:transition-[height]",
               ease,
             )}
-            style={{ left: centerX - 1.5, width: 3, height: riderTop + 4 }}
+            style={{
+              left: centerX - 1.5,
+              width: 3,
+              top: ropeTop,
+              height: riderTop + 4 - ropeTop,
+            }}
           />
           <canvas
             ref={riderRef}

@@ -217,9 +217,9 @@ type Paginated<T> = { items: T[]; nextCursor: number | null };
 - Guesses are compared to each answer's text and aliases, ignoring case and punctuation and allowing small typos (1 for words of 5+ letters, 2 for 9+).
 - Correct: points = rarity = 100 x (1 - times_found / finished plays), between 5 and 100. Uses base_rarity until the prompt has 20 finished plays.
 - Golden Ram: 250 bonus points on top of rarity. One hidden answer per prompt, chosen in advance as a niche, rare answer with a base_rarity of at least 90. It does not change as players find it.
-- One answer per question: the first guess, correct or wrong, finishes the play. A second guess is rejected with "This round is over."
+- Wrong guesses are free: they score 0, are recorded, and the question stays open. The first correct answer finishes the play; any guess after that is rejected with "This round is over."
 - Each round has 20 seconds from when it starts. Guesses more than 2 seconds late end the round with result `timeout`: no points.
-- Wrong: 0 points, and the play finishes. `strikes` is 1 if the answer was wrong and is kept for compatibility (`maxStrikes` is always 1).
+- Wrong: 0 points; keep guessing until a correct answer or the 20 seconds run out. `strikes` counts wrong guesses and is kept for compatibility (`maxStrikes` is 0: no limit).
 - Daily score: the sum of the scores of that day's three daily plays. Prompts not played count as 0.
 - Daily streak: a day counts once all three daily prompts are finished.
 

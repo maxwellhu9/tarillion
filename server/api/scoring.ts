@@ -3,7 +3,8 @@
  * tested on its own.
  */
 
-export const MAX_GUESSES = 1;
+/** No limit on wrong answers; reported as maxStrikes 0. */
+export const MAX_WRONG_ANSWERS = 0;
 /** Time allowed per round, plus slack for network delay on the last guess. */
 export const ROUND_SECONDS = 20;
 export const GRACE_SECONDS = 2;
@@ -93,7 +94,8 @@ export function rarity(
   answer: { baseRarity: number; timesFound: number; isGolden: boolean },
   finishedPlays: number,
 ): number {
-  if (answer.isGolden || finishedPlays < MIN_PLAYS_FOR_LIVE_RARITY) return answer.baseRarity;
+  if (answer.isGolden || finishedPlays < MIN_PLAYS_FOR_LIVE_RARITY)
+    return answer.baseRarity;
   const foundRate = Math.min(1, answer.timesFound / finishedPlays);
   return Math.min(100, Math.max(5, Math.round(100 * (1 - foundRate))));
 }
