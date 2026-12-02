@@ -327,9 +327,14 @@ export function GameBoard({
           </Button>
         )}
         {mode === "unlimited" && (
-          <Button asChild size="lg" className="mt-3 w-full">
-            <Link href="/unlimited">Play another</Link>
-          </Button>
+          <div className="mt-3 flex gap-2">
+            <Button asChild size="lg" className="flex-1">
+              <Link href="/unlimited">Play another</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="flex-1">
+              <Link href="/archive">Back to archive</Link>
+            </Button>
+          </div>
         )}
       </>
     );

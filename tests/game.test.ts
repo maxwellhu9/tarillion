@@ -405,14 +405,14 @@ test("best depth is the deepest day of daily plays", async () => {
     finishedAt: new Date(),
   });
   await memory.insert(playsTable).values([
-    play(1, 50),
-    play(5, 70),
+    play(1, 150),
+    play(5, 100),
     play(3, 200),
     play(2, 300, "unlimited"),
     { ...play(6, 99), status: "in_progress", finishedAt: null },
   ]);
   const stats = await statsApiRouter.createCaller({ subject: { id: "player" } }).getMyStats();
-  assert.equal(stats.bestDepth, 200);
+  assert.equal(stats.bestDepth, 250);
   const none = await statsApiRouter.createCaller({ subject: { id: "other" } }).getMyStats();
   assert.equal(none.bestDepth, 0);
 });

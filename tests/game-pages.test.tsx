@@ -38,7 +38,7 @@ const play: Play = {
   status: "in_progress",
   score: 40,
   strikes: 1,
-  maxStrikes: 3,
+  maxStrikes: 1,
   secondsLeft: 12,
   foundGolden: false,
   startedAt: new Date("2026-11-29T12:00:00Z"),

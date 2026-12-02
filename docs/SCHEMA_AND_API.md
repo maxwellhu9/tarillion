@@ -219,7 +219,7 @@ type Paginated<T> = { items: T[]; nextCursor: number | null };
 - Golden Ram: 250 bonus points on top of rarity. One hidden answer per prompt, chosen in advance as a niche, rare answer with a base_rarity of at least 90. It does not change as players find it.
 - One answer per question: the first guess, correct or wrong, finishes the play. A second guess is rejected with "This round is over."
 - Each round has 20 seconds from when it starts. Guesses more than 2 seconds late end the round with result `timeout`: no points.
-- Wrong: 0 points, and the play finishes. There are no strikes (`maxStrikes` is always 1).
+- Wrong: 0 points, and the play finishes. `strikes` is 1 if the answer was wrong and is kept for compatibility (`maxStrikes` is always 1).
 - Daily score: the sum of the scores of that day's three daily plays. Prompts not played count as 0.
 - Daily streak: a day counts once all three daily prompts are finished.
 
@@ -278,7 +278,7 @@ Example, submitGuess:
 {
   "result": "correct",
   "guess": { "id": 5521, "rawText": "carmichael", "matchedAnswer": "Carmichael", "points": 87, "isGolden": false, "guessedAt": "2026-12-01T15:04:11.000Z" },
-  "play": { "id": 918, "status": "in_progress", "score": 143, "strikes": 0, "maxStrikes": 1, "foundGolden": false, "guesses": [] }
+  "play": { "id": 918, "status": "finished", "score": 143, "strikes": 0, "maxStrikes": 1, "foundGolden": false, "guesses": [] }
 }
 ```
 

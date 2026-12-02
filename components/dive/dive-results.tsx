@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { AnswerReveal } from "@/components/game/reveal";
 import { BOTTOM_FEET, layerAt } from "@/utils/dive";
@@ -18,7 +19,18 @@ function reachedName(feet: number) {
 }
 
 /** The end of today's dive: total depth, Golden Rams, then every answer per question. */
-export function DiveResults({ plays }: { plays: Play[] }) {
+export function DiveResults({
+  plays,
+  focusHeading = false,
+}: {
+  plays: Play[];
+  /** Move focus to the heading, after the Descend button that led here unmounted. */
+  focusHeading?: boolean;
+}) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (focusHeading) headingRef.current?.focus();
+  }, [focusHeading]);
   const total = plays.reduce((sum, play) => sum + play.score, 0);
   const golden = plays.filter((play) => play.foundGolden).length;
 
@@ -35,7 +47,11 @@ export function DiveResults({ plays }: { plays: Play[] }) {
         </Chip>
       }
     >
-      <h2 className="font-display text-[21px] leading-tight font-semibold">
+      <h2
+        ref={headingRef}
+        tabIndex={-1}
+        className="font-display text-[21px] leading-tight font-semibold outline-none"
+      >
         {total >= BOTTOM_FEET
           ? "Reached the bottom!"
           : `You reached ${reachedName(total)}`}

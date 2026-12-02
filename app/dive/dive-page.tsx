@@ -37,6 +37,7 @@ export default function DivePage({ user }: DivePageProps) {
   if (at === "results")
     return (
       <DiveResults
+        focusHeading={startNext}
         plays={plays.flatMap((play) => (play.data ? [play.data] : []))}
       />
     );
