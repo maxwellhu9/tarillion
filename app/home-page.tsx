@@ -131,8 +131,8 @@ export default function HomePage({ user }: HomePageProps) {
         <p className="font-display mt-3 text-lg sm:text-2xl">
           The daily Old Well dive
         </p>
-        <p className="mx-auto mt-2 w-fit max-w-md rounded-md bg-white/80 px-2 py-0.5 text-sm sm:text-base">
-          Three UNC questions a day. Find the answers other Tar Heels miss.
+        <p className="mx-auto mt-2 w-fit max-w-xl rounded-md bg-white/80 px-2 py-0.5 text-sm sm:text-base">
+          Three UNC questions a day. The rarer your answer, the deeper you dive.
         </p>
       </header>
 
