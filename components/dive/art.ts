@@ -202,32 +202,51 @@ export function paintScene(ctx: CanvasRenderingContext2D) {
   px(45, 9, "#d9cbb3", 4, 2);
   px(46, 2, "#c9a54a", 2, 7);
 
-  // The Davie Poplar: big tulip poplar
-  px(117, 58, "#6b4a2b", 7, 36);
+  // The Davie Poplar: big tulip poplar. One connected crown (shaded
+  // underside, highlights inside it) with the trunk running up into it.
+  px(117, 44, "#6b4a2b", 7, 50);
   px(114, 90, "#6b4a2b", 13, 4);
-  px(119, 62, "#5a3d22", 1, 24);
-  px(110, 56, "#6b4a2b", 8, 2);
-  px(124, 50, "#6b4a2b", 8, 2);
-  const blob = (cx: number, cy: number, rx: number, ry: number, c: string) => {
+  px(119, 60, "#5a3d22", 1, 26);
+  const crown: [cx: number, cy: number, rx: number, ry: number][] = [
+    [120, 36, 19, 15],
+    [106, 43, 11, 9],
+    [134, 43, 11, 9],
+    [120, 47, 14, 6],
+  ];
+  const ellipse = (
+    cx: number,
+    cy: number,
+    rx: number,
+    ry: number,
+    c: string,
+  ) => {
     for (let r = -ry; r <= ry; r++) {
       const w = Math.round(rx * Math.sqrt(1 - (r / (ry + 0.5)) ** 2));
       px(cx - w, cy + r, c, w * 2, 1);
     }
   };
-  blob(108, 46, 13, 10, "#3f8a4e");
-  blob(132, 44, 12, 11, "#3f8a4e");
-  blob(120, 34, 18, 13, "#3f8a4e");
-  blob(112, 30, 10, 7, "#4f9a5c");
-  blob(126, 24, 9, 6, "#4f9a5c");
-  blob(104, 42, 6, 5, "#4f9a5c");
-  for (let i = 0; i < 36; i++)
-    px(
-      104 + Math.floor(rnd() * 32),
-      26 + Math.floor(rnd() * 24),
-      i % 5 ? "#5fb06b" : "#f5a742",
-      2,
-      1,
+  const inCrown = (x: number, y: number) =>
+    crown.some(
+      ([cx, cy, rx, ry]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 0.8,
     );
+  // Shadow first, then the crown nudged up, so the underside reads darker.
+  crown.forEach(([cx, cy, rx, ry]) => ellipse(cx, cy + 2, rx, ry, "#2f6e3e"));
+  crown.forEach(([cx, cy, rx, ry]) => ellipse(cx, cy, rx, ry, "#3f8a4e"));
+  // Sunlit top-left, inside the crown.
+  ellipse(115, 30, 11, 7, "#4f9a5c");
+  ellipse(103, 40, 6, 4, "#4f9a5c");
+  ellipse(128, 31, 6, 4, "#4f9a5c");
+  // The trunk forks into two branches just inside the bottom of the leaves.
+  px(118, 47, "#6b4a2b", 5, 8);
+  px(115, 49, "#6b4a2b", 3, 2);
+  px(112, 47, "#6b4a2b", 3, 2);
+  px(123, 49, "#6b4a2b", 3, 2);
+  px(126, 47, "#6b4a2b", 3, 2);
+  for (let i = 0; i < 36; i++) {
+    const x = 102 + Math.floor(rnd() * 36);
+    const y = 24 + Math.floor(rnd() * 26);
+    if (inCrown(x, y)) px(x, y, i % 5 ? "#5fb06b" : "#f5a742", 2, 1);
+  }
 
   // Middle: dogwood trees beside the Old Well
   const tree = (x: number) => {
