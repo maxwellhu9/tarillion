@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "test": "tsx --test tests/*.test.ts tests/*.test.tsx",
     "db:push": "drizzle-kit push",
-    "db:seed": "tsx server/db/seed.ts"
+    "db:seed": "tsx server/db/seed.ts",
+    "demo:reset": "tsx server/db/reset-demo-run.ts"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.3",
